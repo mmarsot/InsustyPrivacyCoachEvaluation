@@ -6,7 +6,8 @@
  * 1. **Strict vs partial matching, per category.** Strict: the finding's text
  *    is the expected passage (same boundaries); partial: a finding with the
  *    right label overlaps it. Precision, recall and F1 under both.
- * 2. **Recall per category with a bootstrap confidence interval.** Cases are
+ * 2. **Recall per category with a bootstrap confidence interval** (given
+ *    from `MIN_INTERVAL_COUNT` passages or texts up). Cases are
  *    resampled with replacement (a case's passages and attempts move
  *    together), `BOOTSTRAP_RESAMPLES` times, seeded; the interval is the
  *    central `CONFIDENCE_LEVEL` of the resampled recalls.
@@ -51,6 +52,12 @@ import type { Scored } from "./score.ts";
  * negatives, so the report also gives how many there are.
  */
 export const FALSE_ALARM_RATE = 0.05;
+/**
+ * Fewest passages (recall) or texts (leakage) a rate needs for an interval:
+ * resampling a handful of cases gives spreads like [0%–0%] that look certain
+ * and are not, so below this the rate is shown without one.
+ */
+export const MIN_INTERVAL_COUNT = 10;
 /** Largest k reported for pass@k and pass^k. */
 export const MAX_PASS_K = 10;
 
@@ -278,7 +285,10 @@ function bootstrapRates(
                 count,
                 of,
                 rate: ratio(count, of),
-                ci: percentileInterval(draws.get(label)![name], options.level),
+                ci:
+                  of >= MIN_INTERVAL_COUNT
+                    ? percentileInterval(draws.get(label)![name], options.level)
+                    : null,
               },
             ];
           }),

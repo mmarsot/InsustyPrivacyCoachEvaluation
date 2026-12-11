@@ -163,8 +163,9 @@ difficulty, length bucket, register and error level:
     when it may overlap it (partial, the **Overlap** variant).
   - Recall per label with a 95% bootstrap interval: cases are resampled with
     replacement 1,000 times with a fixed seed (a case's passages move
-    together), so the same results always give the same interval. A label
-    with a few passages gives a wide one.
+    together), so the same results always give the same interval. A rate
+    over fewer than `MIN_INTERVAL_COUNT` (10) passages or texts is shown
+    without one: resampling so few cases gives a spread that looks certain.
   - Leakage rate: of the texts holding at least one expected passage (of the
     label, per label), the share where at least one was not caught, strict and
     partial. A text is leaked by one miss, however many other passages were found.
@@ -188,8 +189,13 @@ difficulty, length bucket, register and error level:
     flagged) and it did not error; pass@k is the chance that at least one of
     k runs passes (the unbiased estimator of Chen et al., 2021), pass^k that
     all k do. Shown only for a configuration whose every case has two runs or
-    more. Today every configuration runs once per case (decoding is greedy,
-    and connected replies are cached per request), so nothing shows it yet.
+    more, and only when those runs differ: when every run of every case found
+    the same things the model is deterministic, the report says so and
+    pass@k does not apply. Repeats come from `npm run bench -- --repeats k`
+    (the attempt index joins the job key, and connected replies are cached
+    per attempt, so a repeat asks again). GLiNER2-PII and the greedy local
+    models are deterministic; the connected configuration is not, even though
+    the extension's request pins temperature 0.
 - **Format compliance:** the output is only `LABEL: passage` lines or `NONE`.
 - **Failure modes:**
   - `timeout`: hit the ref's 30 s generation budget.

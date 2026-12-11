@@ -148,11 +148,19 @@ test("recall intervals hold the point estimate, repeat, and need two cases", () 
   assert.deepEqual(only(rows).overall.partialRecall, recall);
   // All found: no spread.
   const all = only(
-    Array.from({ length: 5 }, (_, i) =>
+    Array.from({ length: 12 }, (_, i) =>
       row(`c${i}`, [["PRODUCT", true, true]]),
     ),
   );
   assert.deepEqual(all.overall.partialRecall.ci, { low: 1, high: 1 });
+  // Too few passages for an interval: the rate stands alone.
+  const few = only(
+    Array.from({ length: 5 }, (_, i) =>
+      row(`c${i}`, [["PRODUCT", true, true]]),
+    ),
+  );
+  assert.equal(few.overall.partialRecall.ci, null);
+  assert.equal(few.overall.partialRecall.rate, 1);
   // One case cannot be resampled.
   assert.equal(
     only([row("only", [["PRODUCT", true, true]])]).overall.partialRecall.ci,
@@ -169,19 +177,16 @@ test("recall intervals hold the point estimate, repeat, and need two cases", () 
 });
 
 test("a case's repeated runs resample together", () => {
-  const twice = [
-    row("a", [["PRODUCT", true, true]]),
-    row("a", [["PRODUCT", true, true]]),
-    row("b", [["PRODUCT", false, false]]),
-    row("b", [["PRODUCT", false, false]]),
-  ];
-  const s = only(twice);
-  near(s.overall.partialRecall.rate, 0.5);
-  // Two clusters: a resample is all-a, all-b or half and half.
-  assert.deepEqual(
-    [s.overall.partialRecall.ci!.low, s.overall.partialRecall.ci!.high],
-    [0, 1],
+  const once = Array.from({ length: 12 }, (_, i) =>
+    row(`c${i}`, [["PRODUCT", i < 8, i < 8]]),
   );
+  const twice = once.flatMap((r) => [r, r]);
+  const a = only(once).overall.partialRecall;
+  const b = only(twice).overall.partialRecall;
+  near(b.rate, 8 / 12);
+  assert.equal(b.of, 24);
+  // Each case counts as one cluster: the interval is the single-run one.
+  assert.deepEqual(b.ci, a.ci);
 });
 
 // ------------------------------------------------------------ recall at a false-alarm rate
