@@ -145,11 +145,14 @@ function tokensOf(
 /**
  * The transport for one connected model. `spentUsd` returns the hosted spend
  * so far (cached included); an uncached request is refused once it reaches
- * `budgetUsd`.
+ * `budgetUsd`. `attempt` is the repeat index of the job being run: a repeat
+ * (above 0) is cached apart from the first run, so asking again really asks
+ * again (the request itself is unchanged); without one the key is unchanged.
  */
 export function connectedTarget(
   m: ConnectedModel,
   budget: { budgetUsd: number; spentUsd: () => number },
+  attempt: () => number = () => 0,
 ): ConnectedTarget {
   const file = connectedCacheFile(m);
   const cache = readCache(file);
@@ -163,7 +166,14 @@ export function connectedTarget(
           ? input.href
           : input.url;
     const key = createHash("sha256")
-      .update(JSON.stringify([m.id, url, init?.body ?? ""]))
+      .update(
+        JSON.stringify([
+          m.id,
+          url,
+          init?.body ?? "",
+          ...(attempt() ? [attempt()] : []),
+        ]),
+      )
       .digest("hex");
     const hit = cache.get(key);
     if (hit)

@@ -349,6 +349,34 @@ test("pass@k is reported only where cases have repeated runs", () => {
   assert.equal(passK([run("a", true), run("a", true), run("b", true)]), null);
 });
 
+test("runs that found exactly the same things are flagged as deterministic", () => {
+  const same = passK([
+    row("a", [["PRODUCT", true, true]], [["PRODUCT", 0.9, true]]),
+    row("a", [["PRODUCT", true, true]], [["PRODUCT", 0.8, true]]),
+    row("b", [["PRODUCT", false, false]]),
+    row("b", [["PRODUCT", false, false]]),
+  ])!;
+  assert.equal(same.identical, true);
+  assert.equal(same.mixedCases, 0);
+  const varies = passK([run("a", true), run("a", false)])!;
+  assert.equal(varies.identical, false);
+  // Same outcome, different findings: not identical.
+  assert.equal(
+    passK([
+      row("a", [["PRODUCT", true, true]], [["PRODUCT", 0.9, true]]),
+      row(
+        "a",
+        [["PRODUCT", true, true]],
+        [
+          ["PRODUCT", 0.9, true],
+          ["PRODUCT", 0.5],
+        ],
+      ),
+    ])!.identical,
+    false,
+  );
+});
+
 test("a negative passes a run with no finding; an error or a miss fails it", () => {
   const runs = [
     row("n", [], []),

@@ -48,6 +48,8 @@ export interface RunMeta {
   /** The redaction contract version the module was scored through (absent on runs from before the contract). */
   contract?: string;
   datasetHash: string;
+  /** Runs of every case when above 1 (`--repeats`), for pass@k / pass^k. */
+  repeats?: number;
   runtime: string;
   machine: string;
   /** The machine profile absolute times and memory were measured on (`engine/machine.ts`). */

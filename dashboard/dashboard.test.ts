@@ -162,6 +162,29 @@ test("parses bench arguments and plans the same keys twice", () => {
   );
 });
 
+test("repeats plan one more set of jobs under new keys and leave the first run's keys alone", () => {
+  const once = parseBenchArgs(["--models", "smollm2-360m"]);
+  const thrice = parseBenchArgs(["--models", "smollm2-360m", "--repeats", "3"]);
+  assert.equal(once.repeats, 1);
+  assert.equal(thrice.repeats, 3);
+  assert.throws(() => parseBenchArgs(["--repeats", "0"]), /positive integer/);
+  const id = once.models[0]!.id;
+  const first = planJobs(dataset, once, "sha", "p").jobsByModel.get(id)!;
+  const all = planJobs(dataset, thrice, "sha", "p").jobsByModel.get(id)!;
+  assert.equal(all.length, 3 * first.length);
+  // Attempt 0 is the job as it always was: same keys, so cached results are reused.
+  assert.deepEqual(
+    all.slice(0, first.length).map((j) => j.key),
+    first.map((j) => j.key),
+  );
+  assert.ok(all.slice(0, first.length).every((j) => j.attempt === undefined));
+  assert.equal(new Set(all.map((j) => j.key)).size, all.length);
+  assert.deepEqual(
+    [...new Set(all.map((j) => j.attempt ?? 0))].sort(),
+    [0, 1, 2],
+  );
+});
+
 test("reads a growing cache file and tolerates a torn last line", () => {
   const dir = mkdtempSync(join(tmpdir(), "bench-"));
   const file = join(dir, "m.jsonl");

@@ -127,6 +127,8 @@ export interface BenchOptions {
   set?: string;
   /** Connected models: USD the whole connected evaluation may spend (cached replies included). */
   budgetUsd: number;
+  /** `--repeats <k>`: run every case k times (an attempt index in the job key bypasses the cache), for pass@k / pass^k. */
+  repeats: number;
 }
 
 /** One label-description variant by default; the others are opt-in (`--label-variants all`). */
@@ -181,6 +183,9 @@ export function parseBenchArgs(
   );
   if (!Number.isInteger(casesPerProfile) || casesPerProfile < 1)
     bad("--cases-per-profile must be a positive integer");
+  const repeats = Number(opt("repeats", "1"));
+  if (!Number.isInteger(repeats) || repeats < 1)
+    bad("--repeats must be a positive integer");
   const split = opt("split") as Split | "all" | undefined;
   if (split && !["dev", "test", "all"].includes(split))
     bad("--split must be dev, test or all");
@@ -213,6 +218,7 @@ export function parseBenchArgs(
     allowMissingSplit: flag("allow-missing-split"),
     set: opt("set"),
     budgetUsd: Number(opt("budget-usd", "5")),
+    repeats,
   };
 }
 
@@ -252,32 +258,35 @@ export function planJobs(
   for (const model of o.models) {
     const jobs: Job[] = [];
     for (const labelVariant of o.labelVariants)
-      for (const c of cases) {
-        // The job key keeps the ref's default prompt, as before the instruction axis was removed.
-        const systemInstruction = defaultPrompt;
-        const rules = rulesFor(
-          profiles.get(c.profile)!,
-          labelVariant,
-          withExamples,
-        );
-        jobs.push({
-          key: jobKey({
-            extSha,
+      for (let attempt = 0; attempt < o.repeats; attempt++)
+        for (const c of cases) {
+          // The job key keeps the ref's default prompt, as before the instruction axis was removed.
+          const systemInstruction = defaultPrompt;
+          const rules = rulesFor(
+            profiles.get(c.profile)!,
+            labelVariant,
+            withExamples,
+          );
+          jobs.push({
+            key: jobKey({
+              extSha,
+              model: model.id,
+              systemInstruction,
+              rules,
+              caseId: c.id,
+              text: c.text,
+              attempt,
+            }),
+            caseId: c.id,
             model: model.id,
+            instruction: CURRENT_INSTRUCTION,
+            labelVariant,
             systemInstruction,
             rules,
-            caseId: c.id,
             text: c.text,
-          }),
-          caseId: c.id,
-          model: model.id,
-          instruction: CURRENT_INSTRUCTION,
-          labelVariant,
-          systemInstruction,
-          rules,
-          text: c.text,
-        });
-      }
+            ...(attempt ? { attempt } : {}),
+          });
+        }
     jobsByModel.set(model.id, jobs);
   }
   return { cases, jobsByModel };

@@ -185,7 +185,14 @@ function richerSection(summaries: RicherSummary[]): string {
       }</tr>`;
     })
     .join("");
-  const repeated = summaries.filter((s) => s.passK);
+  const repeated = summaries.filter((s) => s.passK && !s.passK.identical);
+  const deterministic = summaries
+    .filter((s) => s.passK?.identical)
+    .map(
+      (s) =>
+        `<li>${esc(`${s.model.replace(/^.*\//, "").replace(/-ONNX$/, "")} · ${s.instruction} · ${s.labelVariant}`)}: ${s.passK!.runs} runs of ${s.passK!.cases} cases found exactly the same things each time: deterministic, so pass@k and pass^k do not apply (they would only repeat pass@1).</li>`,
+    )
+    .join("");
   const passes = repeated
     .flatMap((s) =>
       s.passK!.ks.map(
@@ -206,7 +213,7 @@ ${
 <p>A run passes a case when every expected passage is caught (a negative: nothing flagged). <b>pass@k</b>: at least one of k runs passes; <b>pass^k</b>: all k pass. Shown only for configurations with repeated runs of their cases.</p>
 <div class="scroll"><table><thead><tr>${configHeader}<th class="num">Cases</th><th class="num">Cases that varied</th><th class="num">k</th><th class="num">pass@k</th><th class="num">pass^k</th></tr></thead><tbody>${passes}</tbody></table></div>`
     : ""
-}`;
+}${deterministic ? `<h3>Repeated runs, identical</h3><ul>${deterministic}</ul>` : ""}`;
 }
 
 function breakdownSection(summaries: ConfigSummary[]): string {

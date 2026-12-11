@@ -27,7 +27,9 @@
  *    run passes a case when every expected passage is caught (a negative:
  *    nothing flagged) and it did not error. pass@k: at least one of k runs
  *    passes; pass^k: all k pass (reliability). Reported only where a
- *    configuration has repeated runs of every one of its cases.
+ *    configuration has repeated runs of every one of its cases, and not as a
+ *    reliability measure when all its runs of every case are identical
+ *    (deterministic: pass@k would only repeat pass@1).
  */
 import {
   BOOTSTRAP_RESAMPLES,
@@ -126,6 +128,12 @@ export interface PassK {
   runs: number;
   /** Cases whose runs did not all pass or all fail. */
   mixedCases: number;
+  /**
+   * Every case's runs found exactly the same things: the model is
+   * deterministic here, so pass@k and pass^k only repeat pass@1 and are not
+   * reported as a reliability measure.
+   */
+  identical: boolean;
   ks: Array<{ k: number; passAt: number; passPow: number }>;
 }
 
@@ -385,8 +393,18 @@ export const runPasses = (r: Scored): boolean =>
  */
 export function passK(rows: Scored[]): PassK | null {
   const byCase = new Map<string, boolean[]>();
-  for (const r of rows)
+  const signatures = new Map<string, Set<string>>();
+  for (const r of rows) {
     byCase.set(r.caseId, [...(byCase.get(r.caseId) ?? []), runPasses(r)]);
+    const signature = JSON.stringify([
+      r.predicted.map((p) => [p.label, p.value.toLowerCase()]).sort(),
+      r.expected.map((e) => [e.overlap, e.exact]),
+    ]);
+    signatures.set(
+      r.caseId,
+      (signatures.get(r.caseId) ?? new Set()).add(signature),
+    );
+  }
   const attempts = [...byCase.values()];
   const runs = Math.min(MAX_PASS_K, ...attempts.map((a) => a.length));
   if (!attempts.length || runs < 2) return null;
@@ -397,6 +415,7 @@ export function passK(rows: Scored[]): PassK | null {
   return {
     cases: attempts.length,
     runs,
+    identical: [...signatures.values()].every((s) => s.size === 1),
     mixedCases: attempts.filter(
       (a, i) => passes[i]! > 0 && passes[i]! < a.length,
     ).length,

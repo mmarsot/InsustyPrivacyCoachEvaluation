@@ -1043,8 +1043,15 @@
             }<td class="num">${r.scoredFindings}/${r.scoredFindings + r.unscoredFindings}</td></tr>`;
           })
           .join("");
+        const same = summaries
+          .filter((s) => s.passK && s.passK.identical)
+          .map(
+            (s) =>
+              `<li>${name(s)}: ${s.passK.runs} runs of ${s.passK.cases} cases found exactly the same things each time: deterministic, so pass@k and pass^k do not apply (they would only repeat pass@1).</li>`,
+          )
+          .join("");
         const passes = summaries
-          .filter((s) => s.passK)
+          .filter((s) => s.passK && !s.passK.identical)
           .flatMap((s) =>
             s.passK.ks.map(
               (x) =>
@@ -1061,8 +1068,10 @@
 ${
   passes
     ? `<h3>pass@k and pass^k</h3><p class="muted">Repeated runs of the same case: a run passes when every expected passage is caught (a negative: nothing flagged). pass@k: at least one of k runs passes; pass^k: all k pass.</p><table><thead><tr><th>Configuration</th><th class="num">Cases</th><th class="num">Cases that varied</th><th class="num">k</th><th class="num">pass@k</th><th class="num">pass^k</th></tr></thead><tbody>${passes}</tbody></table>`
-    : '<p class="muted">pass@k and pass^k appear here for configurations that have repeated runs of the same cases (a model that can answer differently run again); none of these results do.</p>'
-}`;
+    : same
+      ? ""
+      : '<p class="muted">pass@k and pass^k appear here for configurations that have repeated runs of the same cases (a model that can answer differently run again); none of these results do.</p>'
+}${same ? `<h3>Repeated runs, identical</h3><ul>${same}</ul>` : ""}`;
       }
 
       async function renderCases() {

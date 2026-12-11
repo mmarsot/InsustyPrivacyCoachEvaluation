@@ -401,6 +401,7 @@ const meta: RunMeta = {
   },
   contract: CONTRACT_VERSION,
   datasetHash: dataset.hash,
+  ...(options.repeats > 1 ? { repeats: options.repeats } : {}),
   runtime: `onnxruntime-web WASM (q8) in Node ${process.versions.node} via @huggingface/transformers; deterministic greedy decoding; the ref's generation budget per request${models.some((m) => m.hosted) ? `; connected models: the ref's own connected-model client (requests, pacing, retries, parsing, time limit), latency per prompt network included` : ""}`,
   machine: `${cpus()[0]?.model ?? "cpu"} x${cpus().length}, ${(totalmem() / 2 ** 30).toFixed(1)} GiB RAM, ${process.platform}`,
   machineProfile: machineProfile(),

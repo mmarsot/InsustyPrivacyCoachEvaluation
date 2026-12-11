@@ -89,14 +89,20 @@ async function main() {
   const started = performance.now();
   const connected = findConnectedModel(spec.model);
   let transformers = "";
+  /** Repeat index of the job being run: a repeat of a connected request is not served from the reply cache. */
+  let attempt = 0;
   const module = await loadInsustyModule(spec.ref, {
     ...(connected
       ? {
           connected: [
-            connectedTarget(connected, {
-              budgetUsd: spec.budgetUsd ?? 0,
-              spentUsd: () => connectedSpentUsd(),
-            }),
+            connectedTarget(
+              connected,
+              {
+                budgetUsd: spec.budgetUsd ?? 0,
+                spentUsd: () => connectedSpentUsd(),
+              },
+              () => attempt,
+            ),
           ],
         }
       : {
@@ -180,6 +186,8 @@ async function main() {
         at: new Date().toISOString(),
       };
       let costUsd = 0;
+      attempt = job.attempt ?? 0;
+      if (attempt) record.attempt = attempt;
       try {
         const out = await module.redact(
           { kind: "text", text: job.text },
