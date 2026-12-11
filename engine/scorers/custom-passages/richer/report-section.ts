@@ -1,8 +1,7 @@
 /**
  * The "Richer metrics" section of a run's static report: a headline table
- * first (recall with its interval, F1, leakage, recall at the fixed
- * false-alarm rate, pass@k), then the per-label detail and the two
- * metrics that need extra data. Called by `../report.ts`.
+ * first (recall with its interval, F1, leakage, pass@k, latency), then the
+ * per-label detail and the two metrics that need extra data. Called by `../report.ts`.
  */
 import {
   configCells,
@@ -40,11 +39,10 @@ const latencyText = (s: RicherSummary) =>
 function headline(summaries: RicherSummary[]): string {
   const rows = summaries
     .map((s) => {
-      const far = s.recallAtFalseAlarm;
-      return `<tr>${configCells(s)}<td class="num">${s.overall.cases}</td>${rateCell(s.overall.partialRecall)}${meter(s.overall.partial.f1)}${rateCell(s.overall.partialLeakage)}<td class="num">${far.unavailable ? "no score" : pct1(far.recall)}</td><td class="num">${esc(passSummary(s))}</td><td class="num">${latencyText(s)}</td></tr>`;
+      return `<tr>${configCells(s)}<td class="num">${s.overall.cases}</td>${rateCell(s.overall.partialRecall)}${meter(s.overall.partial.f1)}${rateCell(s.overall.partialLeakage)}<td class="num">${esc(passSummary(s))}</td><td class="num">${latencyText(s)}</td></tr>`;
     })
     .join("");
-  return `<div class="scroll"><table><thead><tr>${configHeader}<th class="num">Texts to hide</th><th class="num">Recall (95% CI)</th><th class="num">F1</th><th class="num">Leakage (95% CI)</th><th class="num">Recall at fixed FA rate</th><th class="num">pass@k / pass^k</th><th class="num">Latency p50 / p95 (ms)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="scroll"><table><thead><tr>${configHeader}<th class="num">Texts to hide</th><th class="num">Recall (95% CI)</th><th class="num">F1</th><th class="num">Leakage (95% CI)</th><th class="num">pass@k / pass^k</th><th class="num">Latency p50 / p95 (ms)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 const detailRow = (s: RicherSummary, c: CategoryRicher) =>

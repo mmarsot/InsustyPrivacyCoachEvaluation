@@ -91,18 +91,17 @@ precision 55.0%, F1 48.1%.
 **Private AI models side by side** (development prompts: 96 cases, 54 with
 something to hide and 42 without; extension `main` @ `de136a0`, 2026-12-11)
 
-| Private AI model                   |       Recall (95% CI) |        F1 |      Leakage (95% CI) | Recall at 5% false alarms | pass@1 / pass@3 / pass^3 | Latency p50 / p95 |
-| ---------------------------------- | --------------------: | --------: | --------------------: | ------------------------: | -----------------------: | ----------------: |
-| GLiNER2-PII, on device (default)   |     42.7% (29.2–57.4) |     48.1% |     57.4% (44.9–70.4) |                  no score |       n/a, deterministic |     0.25 / 0.38 s |
-| SmolLM2-360M, on device            |     26.2% (15.9–37.8) |     36.2% |     77.8% (66.7–87.8) |                     16.5% |       n/a, deterministic |     1.34 / 4.48 s |
-| GLM-4.7 Flash, connected (Bedrock) | **64.7%** (48.2–81.2) | **65.6%** | **32.7%** (21.0–45.3) |                  no score |    67.0% / 67.7% / 65.6% |     1.68 / 2.12 s |
+| Private AI model                   |       Recall (95% CI) |        F1 |      Leakage (95% CI) | pass@1 / pass@3 / pass^3 | Latency p50 / p95 |
+| ---------------------------------- | --------------------: | --------: | --------------------: | -----------------------: | ----------------: |
+| GLiNER2-PII, on device (default)   |     42.7% (29.2–57.4) |     48.1% |     57.4% (44.9–70.4) |       n/a, deterministic |     0.25 / 0.38 s |
+| GLM-4.7 Flash, connected (Bedrock) | **64.7%** (48.2–81.2) | **65.6%** | **32.7%** (21.0–45.3) |    67.0% / 67.7% / 65.6% |     1.68 / 2.12 s |
 
 Recall and F1 count a finding that overlaps the passage. Lower leakage is
-better. Local models run on the bench's desktop CPU (i9-14900K, onnxruntime
-WASM, no GPU); GLM's time is the Bedrock eu-north-1 round trip. Each model
-ran every prompt 3 times; latency counts fresh calls only. The two local
-models gave identical findings on every repeat. GLM varied on 2 of the 96
-prompts and cost 0.021 USD for its 288 runs.
+better. GLiNER2 runs on the bench's desktop CPU (i9-14900K, onnxruntime WASM,
+no GPU); GLM's time is the Bedrock eu-north-1 round trip. Each model ran every
+prompt 3 times; latency counts fresh calls only. GLiNER2 gave identical
+findings on every repeat; GLM varied on 2 of the 96 prompts and cost 0.021 USD
+for its 288 runs.
 
 What these numbers say, and what they do not:
 
@@ -191,8 +190,6 @@ Next to recall, precision and F1:
   at least one item got through.
 - **Strict vs partial**: strict counts a finding only when it is exactly the
   sensitive text, partial also when it overlaps it (per label in each run's report).
-- **Recall at 5% false alarms**: recall when only 5% of harmless prompts may
-  be flagged; needs a confidence score, so "no score" where a model has none.
 - **pass@k / pass^k**: with k repeated runs, the chance that at least one
   (pass@k) or every one (pass^k) of the runs handles a prompt right; n/a for a
   deterministic model.

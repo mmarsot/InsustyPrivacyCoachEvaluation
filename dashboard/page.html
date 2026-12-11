@@ -1064,7 +1064,6 @@
           .join("");
         const headline = summaries
           .map((s) => {
-            const far = s.recallAtFalseAlarm;
             const pk = !s.passK
               ? "–"
               : s.passK.identical
@@ -1073,12 +1072,12 @@
                     `k=${k}: ${pct1(passAt)}% / ${pct1(passPow)}%`)(
                     s.passK.ks[s.passK.ks.length - 1],
                   );
-            return `<tr><td>${name(s)}</td><td class="num">${s.overall.cases}</td>${rateCell(s.overall.partialRecall)}${meter(s.overall.partial.f1)}${rateCell(s.overall.partialLeakage)}<td class="num">${far.unavailable ? "no score" : pct1(far.recall) + "%"}</td><td class="num">${esc(pk)}</td><td class="num">${s.latency.p50Ms === null ? "–" : `${s.latency.p50Ms} / ${s.latency.p95Ms}`}</td></tr>`;
+            return `<tr><td>${name(s)}</td><td class="num">${s.overall.cases}</td>${rateCell(s.overall.partialRecall)}${meter(s.overall.partial.f1)}${rateCell(s.overall.partialLeakage)}<td class="num">${esc(pk)}</td><td class="num">${s.latency.p50Ms === null ? "–" : `${s.latency.p50Ms} / ${s.latency.p95Ms}`}</td></tr>`;
           })
           .join("");
         box.classList.add("scroll");
         box.innerHTML = `<p class="muted"><b>Strict</b>: the finding is the expected passage, same boundaries. <b>Partial</b>: a finding with the right label overlaps it. Each rate carries a 95% CI: a bootstrap over the cases saying how far it could move on another sample of the same size (hover: counts; none under 10 items). <b>Leakage</b>: texts holding the category where at least one passage was not caught. F1 stays in the table above.</p>
-<table><thead><tr><th>Configuration</th><th class="num">Texts to hide</th><th class="num">Recall (95% CI)</th><th class="num">F1</th><th class="num">Leakage (95% CI)</th><th class="num">Recall at fixed FA rate (${pct(falseAlarmRate)})</th><th class="num">pass@k / pass^k</th><th class="num" title="fresh calls only; cached replies never count">Latency p50 / p95 (ms)</th></tr></thead><tbody>${headline}</tbody></table>
+<table><thead><tr><th>Configuration</th><th class="num">Texts to hide</th><th class="num">Recall (95% CI)</th><th class="num">F1</th><th class="num">Leakage (95% CI)</th><th class="num">pass@k / pass^k</th><th class="num" title="fresh calls only; cached replies never count">Latency p50 / p95 (ms)</th></tr></thead><tbody>${headline}</tbody></table>
 <h3>Per label</h3>
 <table><thead><tr><th>Configuration</th><th>Label</th><th class="num">Expected</th><th class="num">Texts</th><th class="num">F1 strict</th><th class="num">F1 partial</th><th class="num">Recall strict (95% CI)</th><th class="num">Recall partial (95% CI)</th><th class="num">Leakage strict (95% CI)</th><th class="num">Leakage partial (95% CI)</th></tr></thead><tbody>${cats}</tbody></table>
 <h3>Recall at a fixed false-alarm rate (${pct(falseAlarmRate)})</h3>
