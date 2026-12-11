@@ -20,7 +20,7 @@ import {
   FALSE_ALARM_RATE,
   richerSummaries,
   type RicherSummary,
-} from "../engine/scorers/custom-passages/richer.ts";
+} from "../engine/scorers/custom-passages/richer/index.ts";
 import {
   FAILURE_MODES,
   type FailureMode,

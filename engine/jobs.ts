@@ -101,6 +101,8 @@ export interface ChunkRecord {
    * scorer reads no answer format from it.
    */
   span?: true;
+  /** The reply came from the bench's reply cache, not the model: its `ms` is not a model time. */
+  cached?: true;
   /** Connected models: token usage and cost (`ms` is the request's wall time). */
   usage?: {
     inputTokens: number;

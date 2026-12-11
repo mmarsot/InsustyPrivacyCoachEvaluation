@@ -14,7 +14,7 @@
  *
  * Each prediction and each found passage also carries the model's score for
  * it (`score`, see `ScoredPrediction`), which the recall-at-fixed-false-alarm
- * metric sweeps (`richer.ts`).
+ * metric sweeps (`richer/`).
  *
  * Format and failure analysis reads the raw model text with the line
  * protocol (`LABEL: passage` lines or `NONE`) and is independent of the ref.
@@ -115,6 +115,8 @@ export interface Scored {
   echo: boolean;
   timeout: boolean;
   reviewMs: number;
+  /** A model reply came from the reply cache: `reviewMs` is not a model time. */
+  cached?: true;
   generatedTokens: number;
   finishReasons: string[];
   raw: string;
@@ -450,6 +452,7 @@ export function scoreResult(
     echo,
     timeout,
     reviewMs: record.reviewMs,
+    ...(record.chunks.some((ch) => ch.cached) ? { cached: true as const } : {}),
     generatedTokens: record.chunks.reduce(
       (a, ch) => a + (ch.runtime?.generatedTokens ?? 0),
       0,

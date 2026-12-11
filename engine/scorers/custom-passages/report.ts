@@ -11,12 +11,10 @@ import {
   type ConfigSummary,
   type Metrics,
 } from "./aggregate.ts";
-import {
-  richerSummaries,
-  type CategoryRicher,
-  type Rate,
-  type RicherSummary,
-} from "./richer.ts";
+import { richerSummaries } from "./richer/index.ts";
+import { richerSection } from "./richer/report-section.ts";
+import { configCells, configHeader, esc, meter, pct } from "./report-format.ts";
+export { esc, meter, pct };
 import { FAILURE_MODES, type Scored } from "./score.ts";
 import type { RunMeta } from "../../meta.ts";
 
@@ -48,33 +46,12 @@ export const loadModelsMeta = (): ModelMeta[] => [
   })),
 ];
 
-/**
- * Text as HTML (element content or a quoted attribute); `null` and `undefined`
- * become empty.
- */
-export const esc = (s: unknown) =>
-  String(s ?? "").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ]!,
-  );
-/** A 0..1 rate as a whole percentage; `–` for a missing value. */
-export const pct = (v: number | null | undefined) =>
-  v === null || v === undefined ? "–" : `${(100 * v).toFixed(0)}%`;
 const ms = (v: number | null) =>
   v === null
     ? "–"
     : v >= 10_000
       ? `${(v / 1000).toFixed(0)} s`
       : `${(v / 1000).toFixed(1)} s`;
-/** A percentage cell with a meter bar. `invert` for metrics where lower is better. */
-export const meter = (v: number | null | undefined, invert = false) =>
-  v === null || v === undefined
-    ? `<td class="num muted">–</td>`
-    : `<td class="num"><span class="meter${invert ? " inv" : ""}"><span style="width:${Math.round(100 * v)}%"></span></span>${pct(v)}</td>`;
-
 /** The shared stylesheet of every static report, light and dark. */
 export const STYLE = `
 :root{--bg:#fbfbfa;--surface:#ffffff;--ink:#1d1f23;--ink2:#4a4f57;--muted:#7a808a;--line:#e3e5e8;--bar:#3b6fb6;--bar-bg:#e8edf5;--bad:#b4442f;--bad-bg:#f6e6e2;--code:#f3f4f6}
@@ -101,12 +78,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--code);padding:8p
 .tag{display:inline-block;padding:0 6px;border-radius:10px;background:var(--bar-bg);font-size:11.5px;margin-right:4px}
 .tag.bad{background:var(--bad-bg);color:var(--bad)}
 `;
-
-const configHeader = `<th>Model</th><th>Instruction</th><th>Labels</th>`;
-const configCells = (
-  s: Pick<ConfigSummary, "model" | "instruction" | "labelVariant">,
-) =>
-  `<td>${esc(s.model.replace(/^.*\//, "").replace(/-ONNX$/, ""))}</td><td>${esc(s.instruction)}</td><td>${esc(s.labelVariant)}</td>`;
 
 const headlineCells = (m: Metrics) =>
   `<td class="num">${m.cases}</td>${meter(m.overlap.f1)}${meter(m.overlap.precision)}${meter(m.overlap.recall)}${meter(m.exact.f1)}${meter(m.caseDetection)}${meter(m.falsePositiveRate, true)}${meter(m.compliance)}<td class="num">${m.timeouts}</td><td class="num">${ms(m.latencyP50)}</td><td class="num">${ms(m.latencyP95)}</td><td class="num">${m.meanGeneratedTokens?.toFixed(1) ?? "–"}</td>`;
@@ -160,60 +131,6 @@ function labelSection(summaries: ConfigSummary[]): string {
     .join("");
   return `<h2 id="labels">Per label (passage level)</h2>
 <div class="scroll"><table><thead><tr>${configHeader}<th>Label</th><th class="num">Expected</th><th class="num">Predicted</th><th class="num">P overlap</th><th class="num">R overlap</th><th class="num">F1 overlap</th><th class="num">P exact</th><th class="num">R exact</th><th class="num">F1 exact</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
-/** A rate with its bootstrap interval; `–` without one. */
-const rateCell = (r: Rate) =>
-  r.rate === null
-    ? `<td class="num muted">–</td>`
-    : `<td class="num">${pct(r.rate)}${r.ci ? ` <span class="muted">[${pct(r.ci.low)}–${pct(r.ci.high)}]</span>` : ""}</td>`;
-
-const richerRow = (s: RicherSummary, c: CategoryRicher) =>
-  `<tr>${configCells(s)}<td>${c.label === null ? "<i>all</i>" : `<code>${esc(c.label)}</code>`}</td><td class="num">${c.expected}</td><td class="num">${c.texts}</td>${meter(c.strict.f1)}${meter(c.partial.f1)}${rateCell(c.strictRecall)}${rateCell(c.partialRecall)}${rateCell(c.strictLeakage)}${rateCell(c.partialLeakage)}</tr>`;
-
-function richerSection(summaries: RicherSummary[]): string {
-  const rows = summaries
-    .flatMap((s) => [s.overall, ...s.byLabel].map((c) => richerRow(s, c)))
-    .join("");
-  const far = summaries
-    .map((s) => {
-      const r = s.recallAtFalseAlarm;
-      return `<tr>${configCells(s)}<td class="num">${pct(r.target)}</td><td class="num">${r.negatives}</td>${
-        r.unavailable
-          ? `<td colspan="5" class="muted" style="white-space: normal; min-width: 28em">no score: ${esc(r.unavailable)}</td>`
-          : `${meter(r.recall)}<td class="num">${pct(r.falseAlarmRate)}</td><td class="num">${r.threshold === null ? "keep all" : `&gt; ${r.threshold.toFixed(2)}`}</td>${meter(r.keepAll?.recall)}<td class="num">${pct(r.keepAll?.falseAlarmRate)}</td>`
-      }</tr>`;
-    })
-    .join("");
-  const repeated = summaries.filter((s) => s.passK && !s.passK.identical);
-  const deterministic = summaries
-    .filter((s) => s.passK?.identical)
-    .map(
-      (s) =>
-        `<li>${esc(`${s.model.replace(/^.*\//, "").replace(/-ONNX$/, "")} · ${s.instruction} · ${s.labelVariant}`)}: ${s.passK!.runs} runs of ${s.passK!.cases} cases found exactly the same things each time: deterministic, so pass@k and pass^k do not apply (they would only repeat pass@1).</li>`,
-    )
-    .join("");
-  const passes = repeated
-    .flatMap((s) =>
-      s.passK!.ks.map(
-        (x) =>
-          `<tr>${configCells(s)}<td class="num">${s.passK!.cases}</td><td class="num">${s.passK!.mixedCases}</td><td class="num">${x.k}</td>${meter(x.passAt)}${meter(x.passPow)}</tr>`,
-      ),
-    )
-    .join("");
-  return `<h2 id="richer">Richer metrics</h2>
-<p>Next to F1, never instead of it. <b>Strict</b>: the finding is the expected passage, same boundaries; <b>partial</b>: a finding with the right label overlaps it. <b>Recall</b> carries a ${pct(0.95)} bootstrap interval (cases resampled with replacement, seeded). <b>Leakage</b>: share of texts holding the category (or any passage, for <i>all</i>) where at least one passage was not caught. Small categories give wide intervals: check the counts.</p>
-<div class="scroll"><table><thead><tr>${configHeader}<th>Label</th><th class="num">Expected</th><th class="num">Texts</th><th class="num">F1 strict</th><th class="num">F1 partial</th><th class="num">Recall strict</th><th class="num">Recall partial</th><th class="num">Leakage strict</th><th class="num">Leakage partial</th></tr></thead><tbody>${rows}</tbody></table></div>
-<h3>Recall at a fixed false-alarm rate</h3>
-<p>Findings are kept above a score threshold; the false-alarm rate is the share of negative texts with a kept finding. Recall is read at the lowest threshold whose false-alarm rate stays at or under the target, so models compare at the same noise level. The score is the answer probability of the request that produced the finding (or the finding's own confidence); a model that reports none has no value here, and none is invented.</p>
-<div class="scroll"><table><thead><tr>${configHeader}<th class="num">Target FA rate</th><th class="num">Negatives</th><th class="num">Recall</th><th class="num">FA rate reached</th><th class="num">Threshold</th><th class="num">Recall (no threshold)</th><th class="num">FA rate (no threshold)</th></tr></thead><tbody>${far}</tbody></table></div>
-${
-  passes
-    ? `<h3>Reliability over repeated runs</h3>
-<p>A run passes a case when every expected passage is caught (a negative: nothing flagged). <b>pass@k</b>: at least one of k runs passes; <b>pass^k</b>: all k pass. Shown only for configurations with repeated runs of their cases.</p>
-<div class="scroll"><table><thead><tr>${configHeader}<th class="num">Cases</th><th class="num">Cases that varied</th><th class="num">k</th><th class="num">pass@k</th><th class="num">pass^k</th></tr></thead><tbody>${passes}</tbody></table></div>`
-    : ""
-}${deterministic ? `<h3>Repeated runs, identical</h3><ul>${deterministic}</ul>` : ""}`;
 }
 
 function breakdownSection(summaries: ConfigSummary[]): string {

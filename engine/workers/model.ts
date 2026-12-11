@@ -230,6 +230,7 @@ async function main() {
                 : {}),
             },
             ms: Math.round(r.ms),
+            ...(r.cached ? { cached: true as const } : {}),
             ...(r.label !== undefined ? { prefill: `${r.label}:` } : {}),
             ...(spec.spanModel ? { span: true as const } : {}),
             ...(connected
