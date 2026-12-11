@@ -88,6 +88,21 @@ GLiNER2-PII reads English and French alike (F1 44.8% in English, 49.7% in
 French). On the development prompts (96 cases) it scores recall 42.7%,
 precision 55.0%, F1 48.1%.
 
+**Private AI models side by side** (development prompts: 96 cases, 54 with
+something to hide and 42 without; extension `main` @ `de136a0`, 2026-12-11)
+
+| Private AI model                   |    Recall |        F1 |   Leakage | pass@1 / pass@3 / pass^3 | Latency p50 / p95 |
+| ---------------------------------- | --------: | --------: | --------: | -----------------------: | ----------------: |
+| GLiNER2-PII, on device (default)   |     42.7% |     48.1% |     57.4% |       n/a, deterministic |     0.25 / 0.38 s |
+| GLM-4.7 Flash, connected (Bedrock) | **64.7%** | **65.6%** | **32.7%** |    67.0% / 67.7% / 65.6% |     1.68 / 2.12 s |
+
+Recall and F1 count a finding that overlaps the passage. Lower leakage is
+better. GLiNER2 runs on the bench's desktop CPU (i9-14900K, onnxruntime WASM,
+no GPU); GLM's time is the Bedrock eu-north-1 round trip. Each model ran every
+prompt 3 times; latency counts fresh calls only. GLiNER2 gave identical
+findings on every repeat; GLM varied on 2 of the 96 prompts and cost 0.021 USD
+for its 288 runs.
+
 What these numbers say, and what they do not:
 
 - On realistic prompts the extension finds and hides almost everything
@@ -120,8 +135,9 @@ What these numbers say, and what they do not:
 > click, not a leak.
 
 > [!IMPORTANT]
-> Private AI results come from one machine and one run of each test set. The
-> connected-model option was not re-measured. On documents the bench
+> Private AI results come from one machine and one run of each test set.
+> The connected-model option was measured on the development prompts only (see
+> the table above). On documents the bench
 > measured speed only (about 2 s per 1,000 characters, so a
 > 20,000-character file takes about 40 s); its document sample (2 files)
 > is too small to quote a recall.
@@ -163,6 +179,19 @@ It tests the extension's three layers of protection:
    sentence and a few examples. It is scored on 809 prompts from eight kinds
    of jobs (sales, legal, HR, finance, research...), including prompts that
    contain nothing to hide.
+
+### Private AI metrics
+
+Next to recall, precision and F1:
+
+- **Leakage**: of the prompts that hold something to hide, the share where
+  at least one item got through.
+- **Strict vs partial**: strict counts a finding only when it is exactly the
+  sensitive text, partial also when it overlaps it (per label in each run's report).
+- **pass@k / pass^k**: with k repeated runs, the chance that at least one
+  (pass@k) or every one (pass^k) of the runs handles a prompt right; n/a for a
+  deterministic model.
+- **Latency**: median and 95th percentile time per prompt, fresh calls only.
 
 Everything runs offline on a laptop, the same way the extension runs in the
 browser: the bench installs the extension's own redaction code at an exact

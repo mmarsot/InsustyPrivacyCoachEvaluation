@@ -64,6 +64,7 @@ import {
   filterRows,
   findActiveRuns,
   groupMetrics,
+  richerMetrics,
   listCases,
   listCommittedRuns,
   readCommittedRows,
@@ -677,6 +678,12 @@ export async function handle(
           groups: groupMetrics(rows, dims),
         });
       }
+      case "/api/richer":
+        return send(
+          res,
+          200,
+          richerMetrics(await dash.rows(p.get("run") ?? ""), parseFilters(p)),
+        );
       case "/api/cases": {
         const rows = filterRows(
           await dash.rows(p.get("run") ?? ""),

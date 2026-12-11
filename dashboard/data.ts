@@ -17,6 +17,11 @@ import {
   type Metrics,
 } from "../engine/scorers/custom-passages/aggregate.ts";
 import {
+  FALSE_ALARM_RATE,
+  richerSummaries,
+  type RicherSummary,
+} from "../engine/scorers/custom-passages/richer/index.ts";
+import {
   FAILURE_MODES,
   type FailureMode,
   type Scored,
@@ -450,6 +455,21 @@ export function groupMetrics(rows: Scored[], dims: string[]): Group[] {
       keys: getters.length ? key.split("\u0000") : ["all"],
       metrics: metrics(members),
     }));
+}
+
+/**
+ * The richer metrics (strict vs partial per category, recall,
+ * leakage, recall at a fixed false-alarm rate, pass@k) of the filtered rows,
+ * one summary per configuration; `falseAlarmRate` is the target used.
+ */
+export function richerMetrics(
+  rows: Scored[],
+  filters: Filters,
+): { falseAlarmRate: number; summaries: RicherSummary[] } {
+  return {
+    falseAlarmRate: FALSE_ALARM_RATE,
+    summaries: richerSummaries(filterRows(rows, filters)),
+  };
 }
 
 /** A case-level verdict (`caseVerdict`). */

@@ -49,9 +49,26 @@ test("the connected transport caches replies by request, prices them, marks cach
     assert.equal(first.cached, undefined);
     const again = await send("a");
     assert.deepEqual([again.usd, again.cached, hits], [0, true, 1]);
+    // A repeat of the same request is asked again, and cached apart.
+    let attempt = 1;
+    const repeated = connectedTarget(
+      model,
+      { budgetUsd: 1, spentUsd: () => spent },
+      () => attempt,
+    );
+    const sendAgain = async () => {
+      const response = await repeated.fetch(url, { method: "POST", body: "a" });
+      return repeated.usage!(await response.clone().json(), response)!;
+    };
+    assert.equal((await sendAgain()).cached, undefined);
+    assert.equal(hits, 2);
+    assert.equal((await sendAgain()).cached, true);
+    attempt = 2;
+    assert.equal((await sendAgain()).cached, undefined);
+    assert.equal(hits, 3);
     spent = 1;
     await assert.rejects(send("b"), /budget/);
-    assert.equal(hits, 1, "nothing sent past the budget");
+    assert.equal(hits, 3, "nothing sent past the budget");
     assert.equal(
       (await send("a")).cached,
       true,

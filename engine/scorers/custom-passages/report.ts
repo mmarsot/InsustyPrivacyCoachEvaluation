@@ -11,6 +11,10 @@ import {
   type ConfigSummary,
   type Metrics,
 } from "./aggregate.ts";
+import { richerSummaries } from "./richer/index.ts";
+import { richerSection } from "./richer/report-section.ts";
+import { configCells, configHeader, esc, meter, pct } from "./report-format.ts";
+export { esc, meter, pct };
 import { FAILURE_MODES, type Scored } from "./score.ts";
 import type { RunMeta } from "../../meta.ts";
 
@@ -42,33 +46,12 @@ export const loadModelsMeta = (): ModelMeta[] => [
   })),
 ];
 
-/**
- * Text as HTML (element content or a quoted attribute); `null` and `undefined`
- * become empty.
- */
-export const esc = (s: unknown) =>
-  String(s ?? "").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ]!,
-  );
-/** A 0..1 rate as a whole percentage; `–` for a missing value. */
-export const pct = (v: number | null | undefined) =>
-  v === null || v === undefined ? "–" : `${(100 * v).toFixed(0)}%`;
 const ms = (v: number | null) =>
   v === null
     ? "–"
     : v >= 10_000
       ? `${(v / 1000).toFixed(0)} s`
       : `${(v / 1000).toFixed(1)} s`;
-/** A percentage cell with a meter bar. `invert` for metrics where lower is better. */
-export const meter = (v: number | null | undefined, invert = false) =>
-  v === null || v === undefined
-    ? `<td class="num muted">–</td>`
-    : `<td class="num"><span class="meter${invert ? " inv" : ""}"><span style="width:${Math.round(100 * v)}%"></span></span>${pct(v)}</td>`;
-
 /** The shared stylesheet of every static report, light and dark. */
 export const STYLE = `
 :root{--bg:#fbfbfa;--surface:#ffffff;--ink:#1d1f23;--ink2:#4a4f57;--muted:#7a808a;--line:#e3e5e8;--bar:#3b6fb6;--bar-bg:#e8edf5;--bad:#b4442f;--bad-bg:#f6e6e2;--code:#f3f4f6}
@@ -95,10 +78,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--code);padding:8p
 .tag{display:inline-block;padding:0 6px;border-radius:10px;background:var(--bar-bg);font-size:11.5px;margin-right:4px}
 .tag.bad{background:var(--bad-bg);color:var(--bad)}
 `;
-
-const configHeader = `<th>Model</th><th>Instruction</th><th>Labels</th>`;
-const configCells = (s: ConfigSummary) =>
-  `<td>${esc(s.model.replace(/^.*\//, "").replace(/-ONNX$/, ""))}</td><td>${esc(s.instruction)}</td><td>${esc(s.labelVariant)}</td>`;
 
 const headlineCells = (m: Metrics) =>
   `<td class="num">${m.cases}</td>${meter(m.overlap.f1)}${meter(m.overlap.precision)}${meter(m.overlap.recall)}${meter(m.exact.f1)}${meter(m.caseDetection)}${meter(m.falsePositiveRate, true)}${meter(m.compliance)}<td class="num">${m.timeouts}</td><td class="num">${ms(m.latencyP50)}</td><td class="num">${ms(m.latencyP95)}</td><td class="num">${m.meanGeneratedTokens?.toFixed(1) ?? "–"}</td>`;
@@ -238,6 +217,7 @@ ${meta.incomplete ? `<div>Status</div><div><span class="tag bad">incomplete: ${m
 ${langSection(summaries, models)}
 ${failureSection(summaries)}
 ${labelSection(summaries)}
+${richerSection(richerSummaries(rows))}
 ${breakdownSection(summaries)}
 ${examplesSection(rows, summaries)}
 <h2>Method</h2><p>See the repository README and <code>datasets/insusty-custom/README.md</code>. The label descriptions are built from <code>datasets/insusty-custom/profiles/*.json</code> (variants: <code>datasets/insusty-custom/variants.ts</code>).</p>

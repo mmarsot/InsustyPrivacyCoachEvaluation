@@ -46,6 +46,12 @@ export interface FindingLike {
   start: number;
   end: number;
   value?: string;
+  /**
+   * The module's own score for this finding (0..1), when it reports one
+   * (a span model's span score). Without it the scorers fall back to the
+   * answer probability of the request that produced the finding.
+   */
+  confidence?: number;
 }
 /** What one model request reported, as cached results store it. */
 export interface RuntimeReportLike {
@@ -73,6 +79,8 @@ export interface Job {
   systemInstruction: string;
   rules: Rule[];
   text: string;
+  /** Repeat index of the same case (`--repeats`); absent or 0 is the first run. */
+  attempt?: number;
 }
 
 /**
@@ -93,6 +101,8 @@ export interface ChunkRecord {
    * scorer reads no answer format from it.
    */
   span?: true;
+  /** The reply came from the bench's reply cache, not the model: its `ms` is not a model time. */
+  cached?: true;
   /** Connected models: token usage and cost (`ms` is the request's wall time). */
   usage?: {
     inputTokens: number;
@@ -123,6 +133,8 @@ export interface ResultRecord {
   /** Total review time for the case (all chunks). */
   reviewMs: number;
   at: string;
+  /** The job's repeat index, when it is a repeat. */
+  attempt?: number;
 }
 
 /**
@@ -144,7 +156,9 @@ export const rulesFor = (
 /**
  * The cache key of a job: everything that can change a model's output (ref sha,
  * model, backend, quantization, instruction, rules and case text) and nothing
- * else, so reruns reuse results until one of those changes.
+ * else, so reruns reuse results until one of those changes. A repeat
+ * (`attempt` above 0) adds to the key, so it bypasses the cache; without one
+ * the key is what it always was.
  */
 export function jobKey(parts: {
   extSha: string;
@@ -153,6 +167,7 @@ export function jobKey(parts: {
   rules: Rule[];
   caseId: string;
   text: string;
+  attempt?: number;
 }): string {
   return createHash("sha256")
     .update(
@@ -165,6 +180,7 @@ export function jobKey(parts: {
         parts.rules,
         parts.caseId,
         parts.text,
+        ...(parts.attempt ? [parts.attempt] : []),
       ]),
     )
     .digest("hex");

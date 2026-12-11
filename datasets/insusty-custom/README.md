@@ -155,6 +155,49 @@ difficulty, length bucket, register and error level:
 - **Case level:**
   - Detection: positive cases where at least one expected passage was found.
   - False-positive rate: negative cases with any custom-label finding.
+- **Richer metrics** (`engine/scorers/custom-passages/richer/`; computed from
+  the stored findings, next to F1, never replacing it; the run report's "Richer
+  metrics" section and the dashboard's Results view show them):
+  - Strict vs partial matching, per label: precision, recall and F1 when the
+    finding must be the expected passage (strict, the **Exact** variant) and
+    when it may overlap it (partial, the **Overlap** variant).
+  - Recall per label, strict and partial, with the counts behind it. No
+    interval is attached: the test set is hand-designed and stratified, not a
+    random sample, so the rates are what the model did on these prompts.
+  - Leakage rate: of the texts holding at least one expected passage (of the
+    label, per label), the share where at least one was not caught, strict and
+    partial. A text is leaked by one miss, however many other passages were found.
+  - Recall at a fixed false-alarm rate (`FALSE_ALARM_RATE`, 5%): findings are
+    kept above a score threshold, the false-alarm rate is the share of
+    negative texts with a kept finding, and recall is read at the lowest
+    threshold within the target, so models compare at the same noise level.
+    The score is the finding's own `confidence` when the module reports one,
+    else the answer probability of the request that produced it (SmolLM2
+    through the ref's answer-confidence filter; that filter already dropped
+    answers under 0.2, so the sweep starts there). A finding with no score
+    (an example-pattern match) stays on at every threshold. Where a model has
+    no score (connected models, a span model whose spans carry no
+    confidence, or results stored before scores were kept: rerun the bench to
+    rescore from the job cache) the report and dashboard say so instead of
+    inventing one. With few negatives the rate is coarse: the table gives
+    their number.
+  - pass@k and pass^k: needs several results for the same (configuration,
+    case), from repeated runs of a model that can answer differently. A run
+    passes a case when every expected passage is caught (a negative: nothing
+    flagged) and it did not error; pass@k is the chance that at least one of
+    k runs passes (the unbiased estimator of Chen et al., 2021), pass^k that
+    all k do. Shown only for a configuration whose every case has two runs or
+    more, and only when those runs differ: when every run of every case found
+    the same things the model is deterministic, the report says so and
+    pass@k does not apply. Repeats come from `npm run bench -- --repeats k`
+    (the attempt index joins the job key, and connected replies are cached
+    per attempt, so a repeat asks again). GLiNER2-PII and the greedy local
+    models are deterministic; the connected configuration is not, even though
+    the extension's request pins temperature 0.
+  - Latency: median and 95th percentile of the time to review one text, over
+    fresh calls only (a reply served from the bench's reply cache is left out
+    and counted). Local models time the WASM run; connected models the whole
+    round trip.
 - **Format compliance:** the output is only `LABEL: passage` lines or `NONE`.
 - **Failure modes:**
   - `timeout`: hit the ref's 30 s generation budget.

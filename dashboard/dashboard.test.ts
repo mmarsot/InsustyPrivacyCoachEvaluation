@@ -19,6 +19,7 @@ import {
   listCases,
   RESULT_DIMENSIONS,
   readCacheFile,
+  richerMetrics,
 } from "./data.ts";
 import { compareRows } from "../engine/compare.ts";
 import { latestResults, storedResults } from "./grid.ts";
@@ -158,6 +159,29 @@ test("parses bench arguments and plans the same keys twice", () => {
       o.models[0]!.id,
     )![0]!.key,
     jobs[0]!.key,
+  );
+});
+
+test("repeats plan one more set of jobs under new keys and leave the first run's keys alone", () => {
+  const once = parseBenchArgs(["--models", "smollm2-360m"]);
+  const thrice = parseBenchArgs(["--models", "smollm2-360m", "--repeats", "3"]);
+  assert.equal(once.repeats, 1);
+  assert.equal(thrice.repeats, 3);
+  assert.throws(() => parseBenchArgs(["--repeats", "0"]), /positive integer/);
+  const id = once.models[0]!.id;
+  const first = planJobs(dataset, once, "sha", "p").jobsByModel.get(id)!;
+  const all = planJobs(dataset, thrice, "sha", "p").jobsByModel.get(id)!;
+  assert.equal(all.length, 3 * first.length);
+  // Attempt 0 is the job as it always was: same keys, so cached results are reused.
+  assert.deepEqual(
+    all.slice(0, first.length).map((j) => j.key),
+    first.map((j) => j.key),
+  );
+  assert.ok(all.slice(0, first.length).every((j) => j.attempt === undefined));
+  assert.equal(new Set(all.map((j) => j.key)).size, all.length);
+  assert.deepEqual(
+    [...new Set(all.map((j) => j.attempt ?? 0))].sort(),
+    [0, 1, 2],
   );
 });
 
@@ -406,4 +430,23 @@ test("grid results: a Private AI-only document run feeds its model's cell, never
   assert.equal(cell("rules")?.run, "docbench/suite");
   assert.equal(cell("rules")?.value, 0.8);
   assert.equal(cell("gliner2-pii")?.value, 0.5);
+});
+
+test("richer metrics of the filtered rows, one summary per configuration", () => {
+  const rows = scoredRows();
+  const all = richerMetrics(rows, {});
+  assert.equal(all.falseAlarmRate, 0.05);
+  assert.equal(all.summaries.length, 2);
+  const glmName = RESULT_DIMENSIONS.model!(
+    rows.find((r) => r.model.includes("glm"))!,
+  );
+  const glm = richerMetrics(rows, { model: [glmName], lang: ["en"] });
+  assert.equal(glm.summaries.length, 1);
+  const s = glm.summaries[0]!;
+  assert.equal(s.overall.expected, 1);
+  assert.equal(s.overall.partialRecall.rate, 1);
+  assert.equal(s.byLabel[0]!.label, "PRODUCT");
+  // Fixture results carry no answer probability: no score to sweep, said so.
+  assert.match(s.recallAtFalseAlarm.unavailable!, /no finding carries a score/);
+  assert.equal(s.passK, null);
 });

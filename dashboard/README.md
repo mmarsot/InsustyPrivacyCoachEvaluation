@@ -52,6 +52,11 @@ The flow for a module: **Modules** → **Datasets** (its dataset adapters) →
   description, case type, error level, register, failure mode, and more.
   - Filters on every dimension.
   - A bar chart of any metric, plus the full metrics table.
+  - A **Richer metrics** panel (`/api/richer`, same filters): one headline row
+    per model (recall, leakage, F1, recall at a fixed
+    false-alarm rate, pass@k / pass^k, latency), then per-label detail. It says
+    "no score" for a model that stores none and "deterministic: n/a" where
+    repeated runs are identical. Definitions: `datasets/insusty-custom/README.md`.
   - Grouping by model × language adds each model's advertised language support.
   - A case list with TP/FN/FP/TN verdicts. Click a case for the drill-down: the
     prompt with found, missed and false-positive passages highlighted, the
