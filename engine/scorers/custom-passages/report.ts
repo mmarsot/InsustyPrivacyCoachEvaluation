@@ -180,7 +180,7 @@ function richerSection(summaries: RicherSummary[]): string {
       const r = s.recallAtFalseAlarm;
       return `<tr>${configCells(s)}<td class="num">${pct(r.target)}</td><td class="num">${r.negatives}</td>${
         r.unavailable
-          ? `<td colspan="5" class="muted">no score: ${esc(r.unavailable)}</td>`
+          ? `<td colspan="5" class="muted" style="white-space: normal; min-width: 28em">no score: ${esc(r.unavailable)}</td>`
           : `${meter(r.recall)}<td class="num">${pct(r.falseAlarmRate)}</td><td class="num">${r.threshold === null ? "keep all" : `&gt; ${r.threshold.toFixed(2)}`}</td>${meter(r.keepAll?.recall)}<td class="num">${pct(r.keepAll?.falseAlarmRate)}</td>`
       }</tr>`;
     })
