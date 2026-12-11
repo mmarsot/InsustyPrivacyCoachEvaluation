@@ -3,11 +3,10 @@
  * finding caught. Strict means the finding is the passage (same
  * boundaries); partial means a finding with the right label overlaps it.
  *
- * Only the two ratios are defined here; `bootstrap.ts` turns them into
- * rates with a confidence interval and `index.ts` joins them to the other
- * families.
+ * Only the two ratios are defined here; `rates.ts` turns them into rates
+ * and `index.ts` joins them to the other families.
  */
-import type { RateOf } from "./bootstrap.ts";
+import type { RateOf } from "./rates.ts";
 
 /** Recall's two rates, as the counts a tally holds. */
 export const recallRates = {

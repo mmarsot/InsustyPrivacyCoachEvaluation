@@ -4,17 +4,12 @@
  * scored results of one configuration. One file per metric family; this one
  * joins them into `RicherSummary`. See the folder README.
  */
-import {
-  BOOTSTRAP_RESAMPLES,
-  BOOTSTRAP_SEED,
-  CONFIDENCE_LEVEL,
-} from "../../../stats.ts";
 import type { Scored } from "../score.ts";
-import { bootstrapRates } from "./bootstrap.ts";
 import { recallRates } from "./category-recall.ts";
 import { latency } from "./latency.ts";
 import { leakageRates } from "./leakage.ts";
 import { passK } from "./pass-k.ts";
+import { computeRates } from "./rates.ts";
 import {
   FALSE_ALARM_RATE,
   recallAtFalseAlarm,
@@ -23,7 +18,6 @@ import { spanMatching } from "./span-matching.ts";
 import { ALL, tallyCase } from "./tally.ts";
 import type { CategoryRicher, RicherOptions, RicherSummary } from "./types.ts";
 
-export { MIN_INTERVAL_COUNT } from "./bootstrap.ts";
 export { latency } from "./latency.ts";
 export { MAX_PASS_K, passK, runPasses } from "./pass-k.ts";
 export { FALSE_ALARM_RATE, recallAtFalseAlarm };
@@ -71,9 +65,6 @@ export function richerSummaries(
 ): RicherSummary[] {
   const opts: Required<RicherOptions> = {
     falseAlarmRate: FALSE_ALARM_RATE,
-    resamples: BOOTSTRAP_RESAMPLES,
-    level: CONFIDENCE_LEVEL,
-    seed: BOOTSTRAP_SEED,
     ...options,
   };
   return [...new Set(rows.map((r) => r.config))].map((config) => {
@@ -85,12 +76,10 @@ export function richerSummaries(
     const byCase = new Map<string, Scored[]>();
     for (const r of mine)
       byCase.set(r.caseId, [...(byCase.get(r.caseId) ?? []), r]);
-    // Recall and leakage share one bootstrap: the same resampled cases.
-    const rates: Map<string, CategoryRates> = bootstrapRates(
+    const rates: Map<string, CategoryRates> = computeRates(
       [...byCase.values()].map(tallyCase),
       [ALL, ...labels],
       { ...recallRates, ...leakageRates },
-      opts,
     );
     return {
       config,

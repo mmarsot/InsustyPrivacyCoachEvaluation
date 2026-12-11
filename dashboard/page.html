@@ -1010,12 +1010,9 @@
         renderCases();
       }
 
-      // A rate with its 95% bootstrap interval, e.g. "42.7% (29.2–57.4)".
+      // A rate as a percentage with one decimal.
       const pct1 = (v) => (100 * v).toFixed(1);
-      const rateText = (r) =>
-        r.rate === null
-          ? "–"
-          : `${pct1(r.rate)}%${r.ci ? ` (${pct1(r.ci.low)}–${pct1(r.ci.high)})` : ""}`;
+      const rateText = (r) => (r.rate === null ? "–" : `${pct1(r.rate)}%`);
       const rateCell = (r) =>
         `<td class="num" title="${r.count} of ${r.of}">${rateText(r)}</td>`;
       async function renderRicher(q) {
@@ -1076,10 +1073,10 @@
           })
           .join("");
         box.classList.add("scroll");
-        box.innerHTML = `<p class="muted"><b>Strict</b>: the finding is the expected passage, same boundaries. <b>Partial</b>: a finding with the right label overlaps it. Each rate carries a 95% CI: a bootstrap over the cases saying how far it could move on another sample of the same size (hover: counts; none under 10 items). <b>Leakage</b>: texts holding the category where at least one passage was not caught. F1 stays in the table above.</p>
-<table><thead><tr><th>Configuration</th><th class="num">Texts to hide</th><th class="num">Recall (95% CI)</th><th class="num">F1</th><th class="num">Leakage (95% CI)</th><th class="num">pass@k / pass^k</th><th class="num" title="fresh calls only; cached replies never count">Latency p50 / p95 (ms)</th></tr></thead><tbody>${headline}</tbody></table>
+        box.innerHTML = `<p class="muted"><b>Strict</b>: the finding is the expected passage, same boundaries. <b>Partial</b>: a finding with the right label overlaps it. Hover a rate for its counts; the test set is hand-designed, so no intervals are shown. <b>Leakage</b>: texts holding the category where at least one passage was not caught. F1 stays in the table above.</p>
+<table><thead><tr><th>Configuration</th><th class="num">Texts to hide</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Leakage</th><th class="num">pass@k / pass^k</th><th class="num" title="fresh calls only; cached replies never count">Latency p50 / p95 (ms)</th></tr></thead><tbody>${headline}</tbody></table>
 <h3>Per label</h3>
-<table><thead><tr><th>Configuration</th><th>Label</th><th class="num">Expected</th><th class="num">Texts</th><th class="num">F1 strict</th><th class="num">F1 partial</th><th class="num">Recall strict (95% CI)</th><th class="num">Recall partial (95% CI)</th><th class="num">Leakage strict (95% CI)</th><th class="num">Leakage partial (95% CI)</th></tr></thead><tbody>${cats}</tbody></table>
+<table><thead><tr><th>Configuration</th><th>Label</th><th class="num">Expected</th><th class="num">Texts</th><th class="num">F1 strict</th><th class="num">F1 partial</th><th class="num">Recall strict</th><th class="num">Recall partial</th><th class="num">Leakage strict</th><th class="num">Leakage partial</th></tr></thead><tbody>${cats}</tbody></table>
 <h3>Recall at a fixed false-alarm rate (${pct(falseAlarmRate)})</h3>
 <p class="muted">Findings are kept above a score threshold; the false-alarm rate is the share of negative texts with a kept finding. Recall is read at the lowest threshold that stays within the target, so models compare at the same noise level. The score is the model's answer probability for the finding; where none is stored the cell says so instead of inventing one.</p>
 <table><thead><tr><th>Configuration</th><th class="num">Negatives</th><th class="num">Recall</th><th class="num">FA rate reached</th><th class="num">Threshold</th><th class="num">Recall (no threshold)</th><th class="num">FA rate (no threshold)</th><th class="num">Scored findings</th></tr></thead><tbody>${far}</tbody></table>

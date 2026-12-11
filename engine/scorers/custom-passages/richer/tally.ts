@@ -1,7 +1,7 @@
 /**
- * Counts per case and category. Every rate the bootstrap resamples (recall,
- * leakage) is a ratio of two of these counts, so a case is counted once
- * here and resampling only re-adds the counts of the cases picked.
+ * Counts per case and category. Every rate (recall, leakage) is a ratio of two
+ * of these counts, so a case is counted once here and the rates add the
+ * counts of every case.
  */
 import type { Scored } from "../score.ts";
 

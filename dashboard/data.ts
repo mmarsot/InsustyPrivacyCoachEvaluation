@@ -458,7 +458,7 @@ export function groupMetrics(rows: Scored[], dims: string[]): Group[] {
 }
 
 /**
- * The richer metrics (strict vs partial per category, recall intervals,
+ * The richer metrics (strict vs partial per category, recall,
  * leakage, recall at a fixed false-alarm rate, pass@k) of the filtered rows,
  * one summary per configuration; `falseAlarmRate` is the target used.
  */

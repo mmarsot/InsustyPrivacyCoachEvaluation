@@ -5,10 +5,9 @@
  * prompt, however many other items were found, so leakage is never lower
  * than the miss rate of the passages.
  *
- * Only the two ratios are defined here; `bootstrap.ts` turns them into
- * rates with a confidence interval.
+ * Only the two ratios are defined here; `rates.ts` turns them into rates.
  */
-import type { RateOf } from "./bootstrap.ts";
+import type { RateOf } from "./rates.ts";
 
 /** Leakage's two rates (strict: not matched exactly; partial: not overlapped), as tally counts. */
 export const leakageRates = {

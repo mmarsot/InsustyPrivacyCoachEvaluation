@@ -23,9 +23,9 @@ test("the run report adds the richer metrics next to the F1 summary", () => {
   assert.match(html, /id="summary"/);
   assert.match(html, /F1 \(overlap\)/);
   assert.match(html, /id="richer"/);
-  assert.match(html, /<th class="num">Recall \(95% CI\)<\/th>/);
+  assert.match(html, /<th class="num">Recall<\/th>/);
   assert.match(html, /Recall at a fixed false-alarm rate/);
-  assert.match(html, /<th class="num">Recall strict \(95% CI\)<\/th>/);
+  assert.match(html, /<th class="num">Recall strict<\/th>/);
   assert.doesNotMatch(html, /Reliability over repeated runs/);
   const repeated = renderReport(meta, [
     run("a", true),

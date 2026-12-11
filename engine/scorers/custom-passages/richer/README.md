@@ -9,9 +9,9 @@ per configuration; the report (`report-section.ts`, called by
 | File                       | Metric                                                                     |
 | -------------------------- | -------------------------------------------------------------------------- |
 | `span-matching.ts`         | strict vs partial precision, recall and F1                                 |
-| `category-recall.ts`       | recall per category, as the counts the bootstrap resamples                 |
+| `category-recall.ts` | recall per category (strict and partial), as per-case counts |
 | `leakage.ts`               | share of texts with at least one passage missed                            |
-| `bootstrap.ts`, `tally.ts` | 95% confidence interval over the test cases (shared by recall and leakage) |
+| `tally.ts`, `rates.ts` | per-case counts and the rates made from them (shared by recall and leakage) |
 | `recall-at-false-alarm.ts` | recall when only 5% of harmless texts may be flagged (needs a score)       |
 | `pass-k.ts`                | pass@k and pass^k over repeated runs (`--repeats`)                         |
 | `latency.ts`               | median and 95th percentile time per text, fresh calls only                 |

@@ -1,6 +1,6 @@
 /**
  * The "Richer metrics" section of a run's static report: a headline table
- * first (recall with its interval, F1, leakage, pass@k, latency), then the
+ * first (recall, F1, leakage, pass@k, latency), then the
  * per-label detail and the two metrics that need extra data. Called by `../report.ts`.
  */
 import {
@@ -13,16 +13,11 @@ import {
 } from "../report-format.ts";
 import type { CategoryRicher, Rate, RicherSummary } from "./types.ts";
 
-const oneDecimal = (v: number) => (100 * v).toFixed(1);
-
-/** A rate with its 95% interval, e.g. `42.7% (29.2–57.4)`; the interval is left out where it cannot be told. */
-export const rateWithInterval = (r: Rate) =>
-  r.rate === null
-    ? "–"
-    : `${pct1(r.rate)}${r.ci ? ` (${oneDecimal(r.ci.low)}–${oneDecimal(r.ci.high)})` : ""}`;
+/** A rate as a percentage with one decimal. */
+export const rateText = (r: Rate) => (r.rate === null ? "–" : pct1(r.rate));
 
 const rateCell = (r: Rate) =>
-  `<td class="num" title="${r.count} of ${r.of}">${rateWithInterval(r)}</td>`;
+  `<td class="num" title="${r.count} of ${r.of}">${rateText(r)}</td>`;
 
 /** pass@k at the largest k, or why there is none. */
 function passSummary(s: RicherSummary): string {
@@ -42,7 +37,7 @@ function headline(summaries: RicherSummary[]): string {
       return `<tr>${configCells(s)}<td class="num">${s.overall.cases}</td>${rateCell(s.overall.partialRecall)}${meter(s.overall.partial.f1)}${rateCell(s.overall.partialLeakage)}<td class="num">${esc(passSummary(s))}</td><td class="num">${latencyText(s)}</td></tr>`;
     })
     .join("");
-  return `<div class="scroll"><table><thead><tr>${configHeader}<th class="num">Texts to hide</th><th class="num">Recall (95% CI)</th><th class="num">F1</th><th class="num">Leakage (95% CI)</th><th class="num">pass@k / pass^k</th><th class="num">Latency p50 / p95 (ms)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="scroll"><table><thead><tr>${configHeader}<th class="num">Texts to hide</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Leakage</th><th class="num">pass@k / pass^k</th><th class="num">Latency p50 / p95 (ms)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 const detailRow = (s: RicherSummary, c: CategoryRicher) =>
@@ -80,10 +75,10 @@ export function richerSection(summaries: RicherSummary[]): string {
     )
     .join("");
   return `<h2 id="richer">Richer metrics</h2>
-<p>Next to F1, never instead of it. The test set is one sample of prompts, so every rate carries a <b>95% CI</b>: a bootstrap over the cases (resampled with replacement, seeded) saying how far the rate could move on another sample of the same size. A rate over fewer than 10 items shows none. <b>Recall</b>: expected passages found (a finding with the right label overlaps it; <b>strict</b>: same boundaries). <b>Leakage</b>: texts holding something to hide where at least one passage was missed.</p>
+<p>Next to F1, never instead of it. The test set is hand-designed and stratified, not a random sample, so rates are shown as measured, without intervals; check the counts (hover) on small labels. <b>Recall</b>: expected passages found (a finding with the right label overlaps it; <b>strict</b>: same boundaries). <b>Leakage</b>: texts holding something to hide where at least one passage was missed.</p>
 ${headline(summaries)}
 <h3>Per label</h3>
-<div class="scroll"><table><thead><tr>${configHeader}<th>Label</th><th class="num">Expected</th><th class="num">Texts</th><th class="num">F1 strict</th><th class="num">F1 partial</th><th class="num">Recall strict (95% CI)</th><th class="num">Recall partial (95% CI)</th><th class="num">Leakage strict (95% CI)</th><th class="num">Leakage partial (95% CI)</th></tr></thead><tbody>${rows}</tbody></table></div>
+<div class="scroll"><table><thead><tr>${configHeader}<th>Label</th><th class="num">Expected</th><th class="num">Texts</th><th class="num">F1 strict</th><th class="num">F1 partial</th><th class="num">Recall strict</th><th class="num">Recall partial</th><th class="num">Leakage strict</th><th class="num">Leakage partial</th></tr></thead><tbody>${rows}</tbody></table></div>
 <h3>Recall at a fixed false-alarm rate</h3>
 <p>Findings are kept above a score threshold; the false-alarm rate is the share of negative texts with a kept finding. Recall is read at the lowest threshold whose false-alarm rate stays at or under the target, so models compare at the same noise level. The score is the answer probability of the request that produced the finding (or the finding's own confidence); a model that reports none has no value here, and none is invented.</p>
 <div class="scroll"><table><thead><tr>${configHeader}<th class="num">Target FA rate</th><th class="num">Negatives</th><th class="num">Recall</th><th class="num">FA rate reached</th><th class="num">Threshold</th><th class="num">Recall (no threshold)</th><th class="num">FA rate (no threshold)</th></tr></thead><tbody>${far}</tbody></table></div>

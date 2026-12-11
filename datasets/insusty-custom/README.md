@@ -161,11 +161,9 @@ difficulty, length bucket, register and error level:
   - Strict vs partial matching, per label: precision, recall and F1 when the
     finding must be the expected passage (strict, the **Exact** variant) and
     when it may overlap it (partial, the **Overlap** variant).
-  - Recall per label with a 95% bootstrap interval: cases are resampled with
-    replacement 1,000 times with a fixed seed (a case's passages move
-    together), so the same results always give the same interval. A rate
-    over fewer than `MIN_INTERVAL_COUNT` (10) passages or texts is shown
-    without one: resampling so few cases gives a spread that looks certain.
+  - Recall per label, strict and partial, with the counts behind it. No
+    interval is attached: the test set is hand-designed and stratified, not a
+    random sample, so the rates are what the model did on these prompts.
   - Leakage rate: of the texts holding at least one expected passage (of the
     label, per label), the share where at least one was not caught, strict and
     partial. A text is leaked by one miss, however many other passages were found.

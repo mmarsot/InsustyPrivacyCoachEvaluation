@@ -39,11 +39,11 @@ kept: the extension's agent skills cite `npm run detbench -- --ref main
 | `plan.ts`, `jobs.ts`, `meta.ts`, `outputs.ts` | the one planner (bench, docbench, literature; the dashboard rebuilds plans with it), job keys and the review result cache, run metadata and outputs |
 | `workers/model.ts`, `workers/document.ts` | child processes: one model at a time (it drives insusty-privacy's Private AI), and documents with a per-job memory peak |
 | `memory.ts` | memory waits and guards for every model process (this machine has ~7 GB shared with other lanes) |
-| `scorers/custom-passages/` | passage-level scoring of custom labels, failure modes, the review report; `richer/` (own README): strict vs partial per label, recall intervals, leakage, recall at a fixed false-alarm rate, pass@k / pass^k, latency |
+| `scorers/custom-passages/` | passage-level scoring of custom labels, failure modes, the review report; `richer/` (own README): strict vs partial per label, recall, leakage, recall at a fixed false-alarm rate, pass@k / pass^k, latency |
 | `scorers/builtin-spans/` | span scoring with hard negatives, leak-free, merged spans, prose vs code, per tag; the module wrapper detbench uses (`detector.ts`) |
 | `scorers/documents/` | extraction, detection, classification (silent cleans), the independent reader that checks redacted files, the docbench report |
 | `scorers/literature/` | headline, custom-label, missing and native rows from each module's adapter; the literature report |
-| `stats.ts` | seeded bootstrap resampling, percentile intervals, pass@k / pass^k estimators |
+| `stats.ts` | pass@k / pass^k estimators |
 | `gates.ts` | shared pieces of the regression gates (each dataset's `gate.ts` says what counts) |
 | `suite.ts`, `cli/suite.ts` | the commands a track runs; which tracks a change needs is insusty-privacy's `changes.ts` |
 | `compare.ts`, `machine.ts`, `paths.ts`, `download.ts`, `parquet.ts` | run comparison, the machine profile and memory readings, every path, pinned downloads |

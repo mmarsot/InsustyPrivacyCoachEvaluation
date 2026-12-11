@@ -2,22 +2,16 @@
  * The shapes the richer metrics are reported in. They are plain data: the
  * report, the dashboard API and the tests all read them as they are.
  */
-import type { Interval } from "../../../stats.ts";
-
 /** Options of `richerSummaries`; defaults are the constants of each metric's file. */
 export interface RicherOptions {
   falseAlarmRate?: number;
-  resamples?: number;
-  level?: number;
-  seed?: number;
 }
 
-/** `count` of `of`, as a rate (null when `of` is 0) with its bootstrap interval (null when it cannot be told). */
+/** `count` of `of`, as a rate (null when `of` is 0). */
 export interface Rate {
   count: number;
   of: number;
   rate: number | null;
-  ci: Interval | null;
 }
 
 /** Precision, recall and F1 under one matching rule. */

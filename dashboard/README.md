@@ -53,7 +53,7 @@ The flow for a module: **Modules** → **Datasets** (its dataset adapters) →
   - Filters on every dimension.
   - A bar chart of any metric, plus the full metrics table.
   - A **Richer metrics** panel (`/api/richer`, same filters): one headline row
-    per model (recall and leakage with 95% CIs, F1, recall at a fixed
+    per model (recall, leakage, F1, recall at a fixed
     false-alarm rate, pass@k / pass^k, latency), then per-label detail. It says
     "no score" for a model that stores none and "deterministic: n/a" where
     repeated runs are identical. Definitions: `datasets/insusty-custom/README.md`.

@@ -91,10 +91,10 @@ precision 55.0%, F1 48.1%.
 **Private AI models side by side** (development prompts: 96 cases, 54 with
 something to hide and 42 without; extension `main` @ `de136a0`, 2026-12-11)
 
-| Private AI model                   |       Recall (95% CI) |        F1 |      Leakage (95% CI) | pass@1 / pass@3 / pass^3 | Latency p50 / p95 |
-| ---------------------------------- | --------------------: | --------: | --------------------: | -----------------------: | ----------------: |
-| GLiNER2-PII, on device (default)   |     42.7% (29.2–57.4) |     48.1% |     57.4% (44.9–70.4) |       n/a, deterministic |     0.25 / 0.38 s |
-| GLM-4.7 Flash, connected (Bedrock) | **64.7%** (48.2–81.2) | **65.6%** | **32.7%** (21.0–45.3) |    67.0% / 67.7% / 65.6% |     1.68 / 2.12 s |
+| Private AI model                   |    Recall |        F1 |   Leakage | pass@1 / pass@3 / pass^3 | Latency p50 / p95 |
+| ---------------------------------- | --------: | --------: | --------: | -----------------------: | ----------------: |
+| GLiNER2-PII, on device (default)   |     42.7% |     48.1% |     57.4% |       n/a, deterministic |     0.25 / 0.38 s |
+| GLM-4.7 Flash, connected (Bedrock) | **64.7%** | **65.6%** | **32.7%** |    67.0% / 67.7% / 65.6% |     1.68 / 2.12 s |
 
 Recall and F1 count a finding that overlaps the passage. Lower leakage is
 better. GLiNER2 runs on the bench's desktop CPU (i9-14900K, onnxruntime WASM,
@@ -184,8 +184,6 @@ It tests the extension's three layers of protection:
 
 Next to recall, precision and F1:
 
-- **95% CI**: the interval a result could move within on another sample of
-  the same size (bootstrap over the test prompts); shown from 10 items up.
 - **Leakage**: of the prompts that hold something to hide, the share where
   at least one item got through.
 - **Strict vs partial**: strict counts a finding only when it is exactly the
