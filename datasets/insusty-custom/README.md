@@ -155,7 +155,7 @@ difficulty, length bucket, register and error level:
 - **Case level:**
   - Detection: positive cases where at least one expected passage was found.
   - False-positive rate: negative cases with any custom-label finding.
-- **Richer metrics** (`engine/scorers/custom-passages/richer.ts`; computed from
+- **Richer metrics** (`engine/scorers/custom-passages/richer/`; computed from
   the stored findings, next to F1, never replacing it; the run report's "Richer
   metrics" section and the dashboard's Results view show them):
   - Strict vs partial matching, per label: precision, recall and F1 when the
@@ -196,6 +196,10 @@ difficulty, length bucket, register and error level:
     per attempt, so a repeat asks again). GLiNER2-PII and the greedy local
     models are deterministic; the connected configuration is not, even though
     the extension's request pins temperature 0.
+  - Latency: median and 95th percentile of the time to review one text, over
+    fresh calls only (a reply served from the bench's reply cache is left out
+    and counted). Local models time the WASM run; connected models the whole
+    round trip.
 - **Format compliance:** the output is only `LABEL: passage` lines or `NONE`.
 - **Failure modes:**
   - `timeout`: hit the ref's 30 s generation budget.

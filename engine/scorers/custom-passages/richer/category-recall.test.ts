@@ -42,6 +42,16 @@ test("recall intervals hold the point estimate, repeat, and need two cases", () 
   assert.ok(many.high - many.low < wide);
 });
 
+test("repeated runs of a case count as one text to hide", () => {
+  const runs = ["a", "b"].flatMap((id) => [
+    row(id, [["PRODUCT", true, true]]),
+    row(id, [["PRODUCT", true, true]]),
+  ]);
+  const s = only(runs);
+  assert.equal(s.overall.cases, 2);
+  assert.equal(s.overall.expected, 4);
+});
+
 test("a case's repeated runs resample together", () => {
   const once = Array.from({ length: 12 }, (_, i) =>
     row(`c${i}`, [["PRODUCT", i < 8, i < 8]]),

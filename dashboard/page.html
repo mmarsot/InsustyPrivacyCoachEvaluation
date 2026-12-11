@@ -1073,7 +1073,7 @@
                     `k=${k}: ${pct1(passAt)}% / ${pct1(passPow)}%`)(
                     s.passK.ks[s.passK.ks.length - 1],
                   );
-            return `<tr><td>${name(s)}</td><td class="num">${s.overall.texts}</td>${rateCell(s.overall.partialRecall)}${meter(s.overall.partial.f1)}${rateCell(s.overall.partialLeakage)}<td class="num">${far.unavailable ? "no score" : pct1(far.recall) + "%"}</td><td class="num">${esc(pk)}</td><td class="num">${s.latency.p50Ms === null ? "–" : `${s.latency.p50Ms} / ${s.latency.p95Ms}`}</td></tr>`;
+            return `<tr><td>${name(s)}</td><td class="num">${s.overall.cases}</td>${rateCell(s.overall.partialRecall)}${meter(s.overall.partial.f1)}${rateCell(s.overall.partialLeakage)}<td class="num">${far.unavailable ? "no score" : pct1(far.recall) + "%"}</td><td class="num">${esc(pk)}</td><td class="num">${s.latency.p50Ms === null ? "–" : `${s.latency.p50Ms} / ${s.latency.p95Ms}`}</td></tr>`;
           })
           .join("");
         box.classList.add("scroll");

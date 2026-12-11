@@ -30,9 +30,10 @@ export interface MatchScores {
 /** One category (or every category, `label` null) of one configuration. */
 export interface CategoryRicher {
   label: string | null;
-  /** Expected passages. */
+  /** Distinct texts holding at least one expected passage (repeated runs count once). */
+  cases: number;
+  /** Expected passages, and texts holding one, over all runs. */
   expected: number;
-  /** Texts holding at least one expected passage. */
   texts: number;
   strict: MatchScores;
   partial: MatchScores;

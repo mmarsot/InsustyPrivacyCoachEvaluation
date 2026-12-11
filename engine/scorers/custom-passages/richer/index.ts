@@ -49,8 +49,12 @@ function category(
   label: string | null,
   rates: CategoryRates,
 ): CategoryRicher {
+  const holding = rows.filter((r) =>
+    r.expected.some((e) => label === null || e.label === label),
+  );
   return {
     label,
+    cases: new Set(holding.map((r) => r.caseId)).size,
     ...spanMatching(rows, label),
     texts: rates.partialLeakage.of,
     ...rates,

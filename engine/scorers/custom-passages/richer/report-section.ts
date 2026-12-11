@@ -41,7 +41,7 @@ function headline(summaries: RicherSummary[]): string {
   const rows = summaries
     .map((s) => {
       const far = s.recallAtFalseAlarm;
-      return `<tr>${configCells(s)}<td class="num">${s.overall.texts}</td>${rateCell(s.overall.partialRecall)}${meter(s.overall.partial.f1)}${rateCell(s.overall.partialLeakage)}<td class="num">${far.unavailable ? "no score" : pct1(far.recall)}</td><td class="num">${esc(passSummary(s))}</td><td class="num">${latencyText(s)}</td></tr>`;
+      return `<tr>${configCells(s)}<td class="num">${s.overall.cases}</td>${rateCell(s.overall.partialRecall)}${meter(s.overall.partial.f1)}${rateCell(s.overall.partialLeakage)}<td class="num">${far.unavailable ? "no score" : pct1(far.recall)}</td><td class="num">${esc(passSummary(s))}</td><td class="num">${latencyText(s)}</td></tr>`;
     })
     .join("");
   return `<div class="scroll"><table><thead><tr>${configHeader}<th class="num">Texts to hide</th><th class="num">Recall (95% CI)</th><th class="num">F1</th><th class="num">Leakage (95% CI)</th><th class="num">Recall at fixed FA rate</th><th class="num">pass@k / pass^k</th><th class="num">Latency p50 / p95 (ms)</th></tr></thead><tbody>${rows}</tbody></table></div>`;

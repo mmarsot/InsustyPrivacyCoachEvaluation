@@ -88,44 +88,21 @@ GLiNER2-PII reads English and French alike (F1 44.8% in English, 49.7% in
 French). On the development prompts (96 cases) it scores recall 42.7%,
 precision 55.0%, F1 48.1%.
 
-**Richer Private AI metrics** (development prompts, 96 cases, 54 with
-something to hide, 103 items to find, 42 with nothing to hide; extension
-`main` @ `de136a0`, measured 2026-12-11; 95% intervals from resampling the
-cases, so they are wide)
+**Private AI models side by side** (development prompts: 96 cases, 54 with
+something to hide and 42 without; extension `main` @ `de136a0`, 2026-12-11)
 
-| Metric                                        |         GLiNER2-PII |        SmolLM2-360M |
-| --------------------------------------------- | ------------------: | ------------------: |
-| F1, partial / strict                          |       48.1% / 44.8% |       36.2% / 32.2% |
-| Recall, partial                               | 42.7% (29.2%–57.4%) | 26.2% (15.9%–37.8%) |
-| Recall, strict                                | 39.8% (26.1%–53.7%) | 23.3% (13.8%–34.5%) |
-| Leakage, partial (prompts with a miss)        | 57.4% (44.9%–70.4%) | 77.8% (66.7%–87.8%) |
-| Leakage, strict                               | 63.0% (50.0%–76.4%) | 81.5% (70.9%–90.6%) |
-| Recall at 5% false alarms                     |   no score to sweep | 16.5% (cut at 0.44) |
-| Recall with every finding kept (false alarms) |       42.7% (33.3%) |       26.2% (21.4%) |
+| Private AI model                   |       Recall (95% CI) |        F1 |      Leakage (95% CI) | Recall at 5% false alarms | pass@1 / pass@3 / pass^3 | Latency p50 / p95 |
+| ---------------------------------- | --------------------: | --------: | --------------------: | ------------------------: | -----------------------: | ----------------: |
+| GLiNER2-PII, on device (default)   |     42.7% (29.2–57.4) |     48.1% |     57.4% (44.9–70.4) |                  no score |       n/a, deterministic |     0.25 / 0.38 s |
+| SmolLM2-360M, on device            |     26.2% (15.9–37.8) |     36.2% |     77.8% (66.7–87.8) |                     16.5% |       n/a, deterministic |     1.34 / 4.48 s |
+| GLM-4.7 Flash, connected (Bedrock) | **64.7%** (48.2–81.2) | **65.6%** | **32.7%** (21.0–45.3) |                  no score |    67.0% / 67.7% / 65.6% |     1.68 / 2.12 s |
 
-- **Leakage is the harsher number.** GLiNER2 finds 43% of the items, but 57%
-  of the prompts that hold something still leak at least one.
-- **Strict vs partial:** GLiNER2 loses three points of recall to boundaries
-  (it finds the place but not always the exact text).
-- **Fixed false alarms:** SmolLM2 flags 21% of the harmless prompts as it
-  ships; held to 5% it finds 16.5% of the items instead of 26.2%. GLiNER2
-  reports no per-finding score through the redaction package, so this
-  comparison cannot be made for it, and the table says so rather than guess.
-- **Per label** (the dashboard and each run's report list all 21 labels)
-  most labels have only 2 to 14 examples in this set. A label with fewer
-  than 10 items shows its rate and counts without an interval, because
-  resampling so few cases gives a spread that looks certain and is not; the
-  others have intervals 40 points wide or more. Do not rank models on one
-  label.
-- **pass@k and pass^k, from repeated runs** (48 prompts, 3 runs each, same
-  prompts and settings, cache bypassed): GLiNER2-PII gave exactly the same
-  findings in all 3 runs of every prompt, so it is deterministic and pass@k
-  does not apply to it. The connected option (GLM-4.7 Flash on Amazon
-  Bedrock, the extension's request, which pins temperature 0) is not
-  deterministic: the findings differed between runs for 7 of the 48 prompts.
-  Reliability is 43.1% for one try, 43.8% pass@2 and pass@3, and the chance
-  that all of 3 tries get a prompt right (pass^3) is 41.7%. These 144 calls
-  cost 0.0105 USD.
+Recall and F1 count a finding that overlaps the passage. Lower leakage is
+better. Local models run on the bench's desktop CPU (i9-14900K, onnxruntime
+WASM, no GPU); GLM's time is the Bedrock eu-north-1 round trip. Each model
+ran every prompt 3 times; latency counts fresh calls only. The two local
+models gave identical findings on every repeat. GLM varied on 2 of the 96
+prompts and cost 0.021 USD for its 288 runs.
 
 What these numbers say, and what they do not:
 
@@ -159,8 +136,9 @@ What these numbers say, and what they do not:
 > click, not a leak.
 
 > [!IMPORTANT]
-> Private AI results come from one machine and one run of each test set. The
-> connected-model option was not re-measured. On documents the bench
+> Private AI results come from one machine and one run of each test set.
+> The connected-model option was measured on the development prompts only (see
+> the table above). On documents the bench
 > measured speed only (about 2 s per 1,000 characters, so a
 > 20,000-character file takes about 40 s); its document sample (2 files)
 > is too small to quote a recall.
@@ -203,20 +181,22 @@ It tests the extension's three layers of protection:
    of jobs (sales, legal, HR, finance, research...), including prompts that
    contain nothing to hide.
 
-### Richer metrics for Private AI
+### Private AI metrics
 
-F1 hides how a model fails, so the Private AI results carry five more
-measures next to it (never instead of it). They are computed from the stored
-findings, appear in each run's report and in the dashboard's Results view, and
-are defined in [`datasets/insusty-custom/README.md`](datasets/insusty-custom/README.md).
+Next to recall, precision and F1:
 
-| Metric                                      | What it tells you                                                                                                                                                                                                                   |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Strict vs partial**, per label            | Strict counts a finding only when it is exactly the sensitive text; partial also counts one that overlaps it. A large gap means the model finds the right place but hides too much or too little.                                   |
-| **Recall per label, with a 95% interval**   | How much of each kind of item is found, and how sure that figure is. Cases are resampled 1,000 times (fixed seed); a label with a few examples gets a wide interval, so do not read small gaps between models as differences.       |
-| **Leakage rate**                            | Of the prompts that hold something sensitive, the share where at least one item got through. This is what a user feels: one missed client name leaks the prompt, even if nine other items were found.                               |
-| **Recall at a fixed false-alarm rate (5%)** | Recall when the model is only allowed to flag 5% of the harmless prompts. Models ship with different thresholds, so this puts them at the same noise level. It needs a confidence score; a model without one shows "no score" here. |
-| **pass@k and pass^k**                       | For a model that can answer differently when asked again: the chance that at least one of k tries gets a prompt right (pass@k), and that all k do (pass^k, reliability). Shown only where repeated runs differ.                     |
+- **95% CI**: the interval a result could move within on another sample of
+  the same size (bootstrap over the test prompts); shown from 10 items up.
+- **Leakage**: of the prompts that hold something to hide, the share where
+  at least one item got through.
+- **Strict vs partial**: strict counts a finding only when it is exactly the
+  sensitive text, partial also when it overlaps it (per label in each run's report).
+- **Recall at 5% false alarms**: recall when only 5% of harmless prompts may
+  be flagged; needs a confidence score, so "no score" where a model has none.
+- **pass@k / pass^k**: with k repeated runs, the chance that at least one
+  (pass@k) or every one (pass^k) of the runs handles a prompt right; n/a for a
+  deterministic model.
+- **Latency**: median and 95th percentile time per prompt, fresh calls only.
 
 Everything runs offline on a laptop, the same way the extension runs in the
 browser: the bench installs the extension's own redaction code at an exact
