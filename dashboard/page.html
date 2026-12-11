@@ -976,6 +976,7 @@
     <p class="muted">Advertised language support: ${langCards}</p>
     <h3>${esc(mTitle)} by ${esc(dims.map((d) => DIM_TITLES[d] ?? d).join(" × "))}</h3><div class="card chart">${chart || '<span class="muted">no data</span>'}</div>
     <div class="card scroll"><table><thead><tr>${dims.map((d) => `<th>${esc(DIM_TITLES[d] ?? d)}</th>`).join("")}${modelIdx >= 0 && langIdx >= 0 ? "<th>Advertised</th>" : ""}<th class="num">Cases</th><th class="num">F1 overlap</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1 exact</th><th class="num">Detection</th><th class="num">FP rate</th><th class="num">Format OK</th><th class="num">Timeouts</th><th class="num">p50</th><th class="num">p95</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <h2>Richer metrics</h2><div id="richer" class="card">loading…</div>
     <h2>Cases</h2><div class="row"><label class="f">Verdict<select id="verdict">${["", "TP", "FN", "FP", "TN"].map((v) => `<option value="${v}" ${v === state.verdict ? "selected" : ""}>${v || "all"}</option>`).join("")}</select></label><span class="muted">TP: positive with a passage found · FN: positive missed · FP: negative flagged · TN: negative left clean. Click a row for the full case.</span></div>
     <div class="card scroll" id="cases">loading…</div>`;
         $("#run").onchange = (e) => (
@@ -1005,7 +1006,63 @@
             (state.filters[e.target.dataset.filter] = e.target.value),
             renderResults()
           );
+        renderRicher(q);
         renderCases();
+      }
+
+      // A rate with its bootstrap interval.
+      const rateCell = (r) =>
+        r.rate === null
+          ? '<td class="num muted">–</td>'
+          : `<td class="num" title="${r.count} of ${r.of}">${pct(r.rate)}${r.ci ? ` <span class="muted">[${pct(r.ci.low)}–${pct(r.ci.high)}]</span>` : ""}</td>`;
+      async function renderRicher(q) {
+        const box = $("#richer");
+        const { falseAlarmRate, summaries } = await api("/api/richer?" + q);
+        if (!box || !$("#richer")) return;
+        if (!summaries.length) {
+          box.innerHTML = '<span class="muted">no data</span>';
+          return;
+        }
+        const name = (s) =>
+          esc(`${short(s.model)} · ${s.instruction} · ${s.labelVariant}`);
+        const cats = summaries
+          .flatMap((s) =>
+            [s.overall, ...s.byLabel].map(
+              (c) =>
+                `<tr><td>${name(s)}</td><td>${c.label === null ? "<i>all</i>" : `<code>${esc(c.label)}</code>`}</td><td class="num">${c.expected}</td><td class="num">${c.texts}</td>${meter(c.strict.f1)}${meter(c.partial.f1)}${rateCell(c.strictRecall)}${rateCell(c.partialRecall)}${rateCell(c.strictLeakage)}${rateCell(c.partialLeakage)}</tr>`,
+            ),
+          )
+          .join("");
+        const far = summaries
+          .map((s) => {
+            const r = s.recallAtFalseAlarm;
+            return `<tr><td>${name(s)}</td><td class="num">${r.negatives}</td>${
+              r.unavailable
+                ? `<td colspan="5" class="muted">no score: ${esc(r.unavailable)}</td>`
+                : `${meter(r.recall)}<td class="num">${pct(r.falseAlarmRate)}</td><td class="num">${r.threshold === null ? "keep all" : "&gt; " + r.threshold.toFixed(2)}</td>${meter(r.keepAll.recall)}<td class="num">${pct(r.keepAll.falseAlarmRate)}</td>`
+            }<td class="num">${r.scoredFindings}/${r.scoredFindings + r.unscoredFindings}</td></tr>`;
+          })
+          .join("");
+        const passes = summaries
+          .filter((s) => s.passK)
+          .flatMap((s) =>
+            s.passK.ks.map(
+              (x) =>
+                `<tr><td>${name(s)}</td><td class="num">${s.passK.cases}</td><td class="num">${s.passK.mixedCases}</td><td class="num">${x.k}</td>${meter(x.passAt)}${meter(x.passPow)}</tr>`,
+            ),
+          )
+          .join("");
+        box.classList.add("scroll");
+        box.innerHTML = `<p class="muted"><b>Strict</b>: the finding is the expected passage, same boundaries. <b>Partial</b>: a finding with the right label overlaps it. Recall shows a 95% bootstrap interval over cases (hover: counts). <b>Leakage</b>: texts holding the category where at least one passage was not caught. F1 stays in the table above.</p>
+<table><thead><tr><th>Configuration</th><th>Label</th><th class="num">Expected</th><th class="num">Texts</th><th class="num">F1 strict</th><th class="num">F1 partial</th><th class="num">Recall strict</th><th class="num">Recall partial</th><th class="num">Leakage strict</th><th class="num">Leakage partial</th></tr></thead><tbody>${cats}</tbody></table>
+<h3>Recall at a fixed false-alarm rate (${pct(falseAlarmRate)})</h3>
+<p class="muted">Findings are kept above a score threshold; the false-alarm rate is the share of negative texts with a kept finding. Recall is read at the lowest threshold that stays within the target, so models compare at the same noise level. The score is the model's answer probability for the finding; where none is stored the cell says so instead of inventing one.</p>
+<table><thead><tr><th>Configuration</th><th class="num">Negatives</th><th class="num">Recall</th><th class="num">FA rate reached</th><th class="num">Threshold</th><th class="num">Recall (no threshold)</th><th class="num">FA rate (no threshold)</th><th class="num">Scored findings</th></tr></thead><tbody>${far}</tbody></table>
+${
+  passes
+    ? `<h3>pass@k and pass^k</h3><p class="muted">Repeated runs of the same case: a run passes when every expected passage is caught (a negative: nothing flagged). pass@k: at least one of k runs passes; pass^k: all k pass.</p><table><thead><tr><th>Configuration</th><th class="num">Cases</th><th class="num">Cases that varied</th><th class="num">k</th><th class="num">pass@k</th><th class="num">pass^k</th></tr></thead><tbody>${passes}</tbody></table>`
+    : '<p class="muted">pass@k and pass^k appear here for configurations that have repeated runs of the same cases (a model that can answer differently run again); none of these results do.</p>'
+}`;
       }
 
       async function renderCases() {

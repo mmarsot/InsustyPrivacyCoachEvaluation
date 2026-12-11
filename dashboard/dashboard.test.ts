@@ -19,6 +19,7 @@ import {
   listCases,
   RESULT_DIMENSIONS,
   readCacheFile,
+  richerMetrics,
 } from "./data.ts";
 import { compareRows } from "../engine/compare.ts";
 import { latestResults, storedResults } from "./grid.ts";
@@ -406,4 +407,23 @@ test("grid results: a Private AI-only document run feeds its model's cell, never
   assert.equal(cell("rules")?.run, "docbench/suite");
   assert.equal(cell("rules")?.value, 0.8);
   assert.equal(cell("gliner2-pii")?.value, 0.5);
+});
+
+test("richer metrics of the filtered rows, one summary per configuration", () => {
+  const rows = scoredRows();
+  const all = richerMetrics(rows, {});
+  assert.equal(all.falseAlarmRate, 0.05);
+  assert.equal(all.summaries.length, 2);
+  const glmName = RESULT_DIMENSIONS.model!(
+    rows.find((r) => r.model.includes("glm"))!,
+  );
+  const glm = richerMetrics(rows, { model: [glmName], lang: ["en"] });
+  assert.equal(glm.summaries.length, 1);
+  const s = glm.summaries[0]!;
+  assert.equal(s.overall.expected, 1);
+  assert.equal(s.overall.partialRecall.rate, 1);
+  assert.equal(s.byLabel[0]!.label, "PRODUCT");
+  // Fixture results carry no answer probability: no score to sweep, said so.
+  assert.match(s.recallAtFalseAlarm.unavailable!, /no finding carries a score/);
+  assert.equal(s.passK, null);
 });

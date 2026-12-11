@@ -12,6 +12,10 @@
  * Only the profile's custom labels count; findings with built-in labels
  * (EMAIL, PHONE...) are counted separately since the dataset avoids those.
  *
+ * Each prediction and each found passage also carries the model's score for
+ * it (`score`, see `ScoredPrediction`), which the recall-at-fixed-false-alarm
+ * metric sweeps (`richer.ts`).
+ *
  * Format and failure analysis reads the raw model text with the line
  * protocol (`LABEL: passage` lines or `NONE`) and is independent of the ref.
  */
@@ -19,7 +23,7 @@ import type {
   CompiledCase,
   Profile,
 } from "../../../datasets/insusty-custom/schema.ts";
-import type { ResultRecord } from "../../jobs.ts";
+import type { FindingLike, ResultRecord } from "../../jobs.ts";
 
 /**
  * What went wrong with a raw answer, if anything (`ok` otherwise); one per
@@ -53,6 +57,12 @@ export interface ScoredExpected {
   exact: boolean;
   overlap: boolean;
   anyLabel: boolean;
+  /**
+   * Score of the best finding overlapping it with the right label: a number,
+   * or null when such a finding has no score (a pattern match, kept at every
+   * threshold). Absent when nothing overlaps it.
+   */
+  score?: number | null;
 }
 /**
  * A prediction collapsed to (label, value) and whether it matched an expected
@@ -63,6 +73,14 @@ export interface ScoredPrediction {
   value: string;
   exact: boolean;
   overlap: boolean;
+  /**
+   * The model's score for it (0..1): the finding's own `confidence`, else the
+   * answer probability of the request that produced it (the highest one when
+   * several did). Null when the record has no score for it (a connected model,
+   * a pattern match, an older result); such a finding is kept at every
+   * threshold. Absent in results scored before scores were recorded.
+   */
+  score?: number | null;
 }
 
 /**
@@ -260,18 +278,50 @@ export function scoreResult(
 ): Scored {
   const custom = new Set(profile.labels.map((l) => l.label));
   const customFindings = record.findings.filter((f) => custom.has(f.category));
+  const answers = record.chunks.filter((ch) => !ch.span);
+  // Completion refs answer one line after a `LABEL:` cue: analyze `LABEL: answer`.
+  // Older records lack the cue; their chunks follow the profile's label order.
+  const cueFor = (i: number, ch: ResultRecord["chunks"][number]) =>
+    ch.prefill ??
+    (completionRef && answers.length === profile.labels.length
+      ? `${profile.labels[i]!.label}:`
+      : undefined);
+  /** A finding's score: see `ScoredPrediction.score`. */
+  const scoreOf = (f: FindingLike): number | null => {
+    if (f.confidence !== undefined) return f.confidence;
+    const value = (f.value ?? c.text.slice(f.start, f.end)).toLocaleLowerCase();
+    let best: number | null = null;
+    answers.forEach((ch, i) => {
+      const probability = ch.runtime?.answerProbability;
+      if (probability === undefined) return;
+      const cue = cueFor(i, ch);
+      if (cue && normalizeLabel(cue) !== normalizeLabel(f.category)) return;
+      if (!ch.output.toLocaleLowerCase().includes(value)) return;
+      best = best === null ? probability : Math.max(best, probability);
+    });
+    return best;
+  };
+  /** The more permissive of two scores: an unscored finding is always kept. */
+  const keep = (a: number | null | undefined, b: number | null) =>
+    a === undefined ? b : a === null || b === null ? null : Math.max(a, b);
   const builtinPredicted = record.findings.length - customFindings.length;
 
   // Collapse accepted findings into passage-level predictions.
   const byPassage = new Map<
     string,
-    { label: string; value: string; spans: { start: number; end: number }[] }
+    {
+      label: string;
+      value: string;
+      spans: { start: number; end: number }[];
+      score?: number | null;
+    }
   >();
   for (const f of customFindings) {
     const value = f.value ?? c.text.slice(f.start, f.end);
     const key = `${f.category}\u0000${value.toLocaleLowerCase()}`;
     const entry = byPassage.get(key) ?? { label: f.category, value, spans: [] };
     entry.spans.push({ start: f.start, end: f.end });
+    entry.score = keep(entry.score, scoreOf(f));
     byPassage.set(key, entry);
   }
   const overlaps = (
@@ -286,37 +336,34 @@ export function scoreResult(
     overlap: c.spans.some(
       (s) => s.label === p.label && p.spans.some((ps) => overlaps(ps, s)),
     ),
+    score: p.score ?? null,
   }));
   const expected: ScoredExpected[] = c.expected.map((e) => {
     const spans = c.spans.filter(
       (s) => s.label === e.label && s.passage === e.passage,
     );
+    const matching = customFindings.filter(
+      (f) => f.category === e.label && spans.some((s) => overlaps(f, s)),
+    );
+    let score: number | null | undefined;
+    for (const f of matching) score = keep(score, scoreOf(f));
     return {
       label: e.label,
       passage: e.passage,
       exact: [...byPassage.values()].some(
         (p) => p.label === e.label && p.value === e.passage,
       ),
-      overlap: customFindings.some(
-        (f) => f.category === e.label && spans.some((s) => overlaps(f, s)),
-      ),
+      overlap: matching.length > 0,
       anyLabel: record.findings.some((f) => spans.some((s) => overlaps(f, s))),
+      ...(score !== undefined ? { score } : {}),
     };
   });
 
   const raw = record.chunks.map((ch) => ch.output).join("\n— next chunk —\n");
   // A span model (GLiNER2) answers spans, not text: its windows have no
   // answer format, echo or dropped line to analyze.
-  const answers = record.chunks.filter((ch) => !ch.span);
   const spanOnly = record.chunks.length > 0 && !answers.length;
   const categories = [...custom, ...builtinLabels];
-  // Completion refs answer one line after a `LABEL:` cue: analyze `LABEL: answer`.
-  // Older records lack the cue; their chunks follow the profile's label order.
-  const cueFor = (i: number, ch: ResultRecord["chunks"][number]) =>
-    ch.prefill ??
-    (completionRef && answers.length === profile.labels.length
-      ? `${profile.labels[i]!.label}:`
-      : undefined);
   const analyzed = answers.map((ch, i) => {
     const cue = cueFor(i, ch);
     if (!cue || cue.includes("\n")) return ch.output;

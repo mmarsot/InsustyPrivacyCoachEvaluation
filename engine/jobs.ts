@@ -46,6 +46,12 @@ export interface FindingLike {
   start: number;
   end: number;
   value?: string;
+  /**
+   * The module's own score for this finding (0..1), when it reports one
+   * (a span model's span score). Without it the scorers fall back to the
+   * answer probability of the request that produced the finding.
+   */
+  confidence?: number;
 }
 /** What one model request reported, as cached results store it. */
 export interface RuntimeReportLike {

@@ -197,6 +197,7 @@ async function main() {
             start: s.start,
             end: s.end,
             value: out.text.slice(s.start, s.end),
+            ...(s.confidence !== undefined ? { confidence: s.confidence } : {}),
           }));
         const backend = out.runtime.backend;
         record.chunks = (out.runtime.requests ?? []).map((r): ChunkRecord => {
