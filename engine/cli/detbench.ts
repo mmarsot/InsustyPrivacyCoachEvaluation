@@ -4,6 +4,7 @@
  * perturbations. No model is loaded; a run takes seconds.
  *
  *   npm run detbench -- [--ref main] [--compare <ref B> [--gate]] [--ext-repo <path>]
+ *                       [--dataset insusty-builtin|insusty-user-cases]
  *                       [--seed 1] [--variants 2] [--perturbations all|none|spacing,case,...]
  *                       [--configs default,all] [--name <run name>] [--module insusty-privacy|presidio] [--dry-run]
  *   npm run detbench -- --compare-runs results/runs/detbench/<A> results/runs/detbench/<B>
@@ -31,8 +32,8 @@ import {
   type DetSummary,
 } from "../scorers/builtin-spans/aggregate.ts";
 import {
-  DETBENCH_DIR,
   DETBENCH_LANGS,
+  detDatasetDir,
   loadDetDataset,
 } from "../../datasets/insusty-builtin/dataset.ts";
 import {
@@ -92,6 +93,14 @@ const option = (name: string): string | undefined => {
 
 // ------------------------------------------------------------ utilities
 
+/** The dataset scored: `insusty-builtin` (the headline) or `insusty-user-cases` (same scorer, own cases). */
+const DATASET_ID = option("dataset") ?? "insusty-builtin";
+const DETBENCH_DIR = detDatasetDir(DATASET_ID);
+if (!DETBENCH_DIR)
+  fail(
+    `--dataset ${DATASET_ID}: detbench scores insusty-builtin and insusty-user-cases`,
+  );
+
 if (flag("defang-dataset")) {
   for (const lang of DETBENCH_LANGS) {
     const file = join(DETBENCH_DIR, `${lang}.jsonl`);
@@ -108,7 +117,7 @@ if (flag("defang-dataset")) {
   process.exit(0);
 }
 
-const { dataset, issues } = loadDetDataset();
+const { dataset, issues } = loadDetDataset(DETBENCH_DIR);
 for (const lang of DETBENCH_LANGS) {
   try {
     if (
@@ -124,11 +133,11 @@ for (const lang of DETBENCH_LANGS) {
   }
 }
 if (!dataset || issues.length)
-  fail(`datasets/insusty-builtin/cases is invalid:\n  ${issues.join("\n  ")}`);
+  fail(`datasets/${DATASET_ID}/cases is invalid:\n  ${issues.join("\n  ")}`);
 if (flag("validate")) {
   const items = dataset.cases.reduce((n, c) => n + c.gold.length, 0);
   console.log(
-    `datasets/insusty-builtin/cases OK: ${dataset.cases.length} cases, ${items} items`,
+    `datasets/${DATASET_ID}/cases OK: ${dataset.cases.length} cases, ${items} items`,
   );
   process.exit(0);
 }
@@ -230,10 +239,10 @@ try {
 } catch (error) {
   fail((error as Error).message);
 }
-const datasetAdapter = readAdapter(moduleId, "insusty-builtin");
+const datasetAdapter = readAdapter(moduleId, DATASET_ID);
 if (!datasetAdapter)
   fail(
-    `${moduleId} has no dataset adapter for insusty-builtin (modules/${moduleId}/dataset-adapters/insusty-builtin.json)`,
+    `${moduleId} has no dataset adapter for ${DATASET_ID} (modules/${moduleId}/dataset-adapters/${DATASET_ID}.json)`,
   );
 const adapterMapped = new Set(builtinMapped(datasetAdapter));
 if (argv.includes("--dry-run")) {
@@ -301,9 +310,11 @@ async function runRef(ref: string, name?: string): Promise<RunOutput> {
     name ??
     (baseline
       ? `presidio-${baseline.info.version.split("+")[0]}`
-      : `${ref.replace(/[^\w.-]+/g, "-")}-${ext.sha.slice(0, 7)}`);
+      : `${ref.replace(/[^\w.-]+/g, "-")}-${ext.sha.slice(0, 7)}`) +
+      (DATASET_ID === "insusty-builtin" || name ? "" : "-user-cases");
   const meta: DetRunMeta = {
     name: runName,
+    dataset: DATASET_ID,
     ext: {
       // A baseline's module id (the dashboard's Grid reads the module from it), else the extension ref.
       ref: ext.ref,

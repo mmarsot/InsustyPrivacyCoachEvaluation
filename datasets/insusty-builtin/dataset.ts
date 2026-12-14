@@ -21,6 +21,19 @@ import {
 
 /** The detbench dataset: one `<lang>.jsonl` of case sources per language. */
 export const DETBENCH_DIR = join(DATASETS_ROOT, "insusty-builtin", "cases");
+/** The user-like suite: same schema, scorer and labels, its own cases (`datasets/insusty-user-cases/`). */
+export const USER_CASES_DIR = join(
+  DATASETS_ROOT,
+  "insusty-user-cases",
+  "cases",
+);
+/** The case folder of a detbench dataset id, or undefined when detbench does not score it. */
+export const detDatasetDir = (id: string): string | undefined =>
+  id === "insusty-builtin"
+    ? DETBENCH_DIR
+    : id === "insusty-user-cases"
+      ? USER_CASES_DIR
+      : undefined;
 /** Detbench languages, one dataset file each. */
 export const DETBENCH_LANGS = ["en", "fr"] as const;
 

@@ -148,6 +148,8 @@ export interface DetCaseSource {
   generated?: Record<string, DetGenerated>;
   tags?: string[];
   note?: string;
+  /** Where the wording comes from (`insusty-user-cases`: a licensed dataset record, or hand-written). */
+  source?: string;
 }
 
 /** Case type, derived: no item, one category, or several categories. */

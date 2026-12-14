@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Code licence: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/code-PolyForm%20Noncommercial%201.0.0-4A1F42"></a>
   <a href="LICENSES/CC-BY-NC-4.0.txt"><img alt="Data and docs licence: CC BY-NC 4.0" src="https://img.shields.io/badge/data%20%26%20docs-CC%20BY--NC%204.0-4A1F42"></a>
-  <a href="datasets/README.md"><img alt="6 datasets" src="https://img.shields.io/badge/datasets-6-C23F26"></a>
+  <a href="datasets/README.md"><img alt="7 datasets" src="https://img.shields.io/badge/datasets-7-C23F26"></a>
   <a href="modules/README.md"><img alt="2 modules: Insusty Privacy Coach and Presidio" src="https://img.shields.io/badge/modules-Insusty%20%C2%B7%20Presidio-C23F26"></a>
   <a href="#results"><img alt="Latest results: 2026-11-02" src="https://img.shields.io/badge/latest%20results-2026--11--02-B8720E"></a>
 </p>
@@ -269,14 +269,17 @@ adapters ([`modules/`](modules/README.md)).
   teaching, evaluation, non-profit organisations. Commercial use needs a
   separate licence from Insusty.
 - **Datasets and documentation written by Insusty** (the insusty-custom,
-  insusty-builtin and insusty-documents data, the profiles, sets and style
+  insusty-builtin, insusty-user-cases and insusty-documents data, the profiles, sets and style
   guides, the lab's recorded experiments, and the Markdown documentation):
   [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt). Free to share and adapt for
   non-commercial purposes, with attribution to Insusty.
 - **Third-party datasets** keep their own licences and are not part of this
   repository: the bench downloads them at a pinned revision into the
   untracked `cache/`. TAB is MIT, Gretel synthetic PII finance multilingual
-  is Apache-2.0, Nemotron-PII is CC BY 4.0 (NVIDIA). ai4privacy is listed but
+  is Apache-2.0, Nemotron-PII is CC BY 4.0 (NVIDIA). The one exception is
+  25 sentences sampled from Nemotron-PII and Gretel into insusty-user-cases,
+  with their source and licence in [LICENSES/THIRD-PARTY.md](LICENSES/THIRD-PARTY.md).
+  ai4privacy is listed but
   not used, because its licence is unclear
   ([datasets/README.md](datasets/README.md)).
 - The models the bench downloads keep their own licences too (GLiNER2-PII:
@@ -297,8 +300,8 @@ extension. It is organised around two kinds of folder:
   baseline).
 - **Datasets** (`datasets/`): what modules are scored on. A dataset comes
   with its data and its **expected output contract** (the labels it scores).
-  Today: three of ours (custom-label prompts, built-in-label prompts,
-  generated documents) and three published ones (TAB, Gretel, Nemotron-PII).
+  Today: four of ours (custom-label prompts, built-in-label prompts,
+  user-like prompts, generated documents) and three published ones (TAB, Gretel, Nemotron-PII).
 
 A module configuration × a dataset is a cell of the dashboard's **Grid**. A
 cell runs when the module has both adapters: runnable (every expected label
@@ -367,6 +370,7 @@ modules/             what gets scored: one folder per module
 datasets/            what modules are scored on: one folder per dataset (manifest, contract, data or loader)
   insusty-custom/    809 custom-label prompts, 8 client profiles, lab sets
   insusty-builtin/   316 built-in-label prompts, hard negatives, perturbations, its regression gate (detbench)
+  insusty-user-cases/ 88 user-like prompts (passwords, phone numbers, typos, hard negatives), a detbench suite
   insusty-documents/ generated documents, size sweeps, the Private AI suite, its regression gate (docbench)
   tab/ gretel/ nemotron/   published datasets, pinned and licence-checked; ai4privacy/ listed, blocked on its licence
 engine/              registry (the grid), router, planner, workers, memory guards, scorers, gates, CLIs

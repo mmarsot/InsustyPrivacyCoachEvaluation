@@ -10,6 +10,7 @@ in `modules/<module>/dataset-adapters/<dataset>.json`
 | --- | --- | --- | --- |
 | [insusty-custom](insusty-custom/README.md) | ours | 809 fictional EN/FR prompts, 8 client profiles, custom labels per profile (30% held-out test split) | custom-passages |
 | [insusty-builtin](insusty-builtin/README.md) | ours | 316 fictional EN/FR prompts, 532 labelled items across the 9 built-in labels, 502 hard negatives, seeded perturbations (detbench) | builtin-spans |
+| [insusty-user-cases](insusty-user-cases/README.md) | ours, with sampled sentences from Nemotron-PII (CC BY 4.0) and Gretel (Apache-2.0) | 88 user-like EN/FR prompts: passwords and phone numbers in prose (typos, casual, quotes), plus hard negatives; a detbench suite beside insusty-builtin, not part of its headline | builtin-spans |
 | [insusty-documents](insusty-documents/README.md) | ours | 156 documents generated from insusty-builtin (Word, Excel, PowerPoint, OpenDocument, PDF, text, zip), size sweeps, and a Private AI suite (docbench) | documents |
 | [tab](tab/README.md) | published, MIT | Text Anonymization Benchmark: 127 ECHR judgements (test split), 8 labels | literature |
 | [gretel](gretel/README.md) | published, Apache-2.0 | Gretel synthetic PII finance: 3,334 EN and FR documents, 29 labels | literature |

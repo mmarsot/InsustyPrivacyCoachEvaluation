@@ -111,8 +111,11 @@ if (argv.includes("--adapters")) {
     code = validateCustomDataset(
       argv.filter((a, i) => a !== "--dataset" && argv[i - 1] !== "--dataset"),
     );
-  } else if (dataset === "insusty-builtin") {
-    code = run("engine/cli/detbench.ts", "--validate");
+  } else if (
+    dataset === "insusty-builtin" ||
+    dataset === "insusty-user-cases"
+  ) {
+    code = run("engine/cli/detbench.ts", "--validate", "--dataset", dataset);
   } else if (dataset === "insusty-documents") {
     code = run("engine/cli/docbench.ts", "--validate");
   } else code = (await checkPublished(dataset)) ? 1 : 0;

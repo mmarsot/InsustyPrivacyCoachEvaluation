@@ -109,6 +109,7 @@ export function storedResults(runsDir = RUNS_DIR): CellResult[] {
     const dir = join(runsDir, "detbench", name);
     const run = readJson<{
       ext?: { ref: string; sha: string };
+      dataset?: string;
       finishedAt?: string;
     }>(join(dir, "run.json"));
     const metrics = readJson<
@@ -120,7 +121,7 @@ export function storedResults(runsDir = RUNS_DIR): CellResult[] {
       push({
         module: moduleId,
         configuration: configurationOfBuiltins(moduleId, row.config),
-        dataset: "insusty-builtin",
+        dataset: run.dataset ?? "insusty-builtin",
         run: `detbench/${name}`,
         metric: "F1",
         value: row.overall.overlap.f1,
