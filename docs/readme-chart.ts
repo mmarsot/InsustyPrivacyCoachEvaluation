@@ -40,49 +40,49 @@ const pct = (text: string): Score => ({
 export const HEADLINE: readonly Row[] = [
   {
     label: "Our prompts: items redacted",
-    insusty: pct("97.1%"),
+    insusty: pct("97.9%"),
     presidio: pct("66.7%"),
   },
   {
     label: "Our prompts: F1",
-    insusty: pct("96.2%"),
+    insusty: pct("96.6%"),
     presidio: pct("62.8%"),
   },
   {
     label: "Our prompts: precision",
-    insusty: pct("95.6%"),
+    insusty: pct("95.7%"),
     presidio: pct("51.9%"),
   },
   {
     label: "Secrets and API keys found",
-    insusty: { share: 115 / 117, text: "115 of 117" },
+    insusty: { share: 117 / 117, text: "117 of 117" },
     presidio: { share: null, text: "not supported" },
   },
   {
     label: "Nemotron-PII sample: recall",
-    insusty: pct("81.9%"),
+    insusty: pct("82.7%"),
     presidio: pct("79.2%"),
   },
   {
     label: "Nemotron-PII sample: F1",
-    insusty: pct("89.7%"),
+    insusty: pct("90.2%"),
     presidio: pct("86.6%"),
   },
   {
     label: "Gretel finance (EN+FR): recall",
-    insusty: pct("48.5%"),
+    insusty: pct("49.3%"),
     presidio: pct("61.8%"),
   },
   {
     label: "Gretel finance (EN+FR): F1",
-    insusty: pct("52.0%"),
+    insusty: pct("52.6%"),
     presidio: pct("32.7%"),
   },
 ];
 
 /** The run the numbers come from, as the README's Results section says. */
 const SOURCE =
-  "Measured 2026-11-02 · extension main @ b12b381 · Presidio 2.2.364";
+  "Measured 2026-12-14 · extension main @ b117460 · Presidio 2.2.364";
 
 export type Theme = "light" | "dark";
 

@@ -15,7 +15,7 @@
   <a href="LICENSES/CC-BY-NC-4.0.txt"><img alt="Data and docs licence: CC BY-NC 4.0" src="https://img.shields.io/badge/data%20%26%20docs-CC%20BY--NC%204.0-4A1F42"></a>
   <a href="datasets/README.md"><img alt="7 datasets" src="https://img.shields.io/badge/datasets-7-C23F26"></a>
   <a href="modules/README.md"><img alt="2 modules: Insusty Privacy Coach and Presidio" src="https://img.shields.io/badge/modules-Insusty%20%C2%B7%20Presidio-C23F26"></a>
-  <a href="#results"><img alt="Latest results: 2026-11-02" src="https://img.shields.io/badge/latest%20results-2026--11--02-B8720E"></a>
+  <a href="#results"><img alt="Latest results: 2026-12-14" src="https://img.shields.io/badge/latest%20results-2026--12--14-B8720E"></a>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@ key is made up. Install it from the
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/headline-dark.svg">
-    <img alt="Bar chart, rule-based detection, Insusty against Presidio 2.2.364. Our prompts: items redacted 97.1% against 66.7%, F1 96.2% against 62.8%, precision 95.6% against 51.9%. Secrets and API keys found: 115 of 117 against not supported. Nemotron-PII sample: recall 81.9% against 79.2%, F1 89.7% against 86.6%. Gretel finance: recall 48.5% against 61.8%, F1 52.0% against 32.7%." src="docs/assets/headline-light.svg" width="100%">
+    <img alt="Bar chart, rule-based detection, Insusty against Presidio 2.2.364. Our prompts: items redacted 97.9% against 66.7%, F1 96.6% against 62.8%, precision 95.7% against 51.9%. Secrets and API keys found: 117 of 117 against not supported. Nemotron-PII sample: recall 82.7% against 79.2%, F1 90.2% against 86.6%. Gretel finance: recall 49.3% against 61.8%, F1 52.6% against 32.7%." src="docs/assets/headline-light.svg" width="100%">
   </picture>
 </p>
 
@@ -50,24 +50,24 @@ Recall, precision and F1 are explained under
 
 | Test                                           | Insusty, every label on |             Presidio 2.2.364 |
 | ---------------------------------------------- | ----------------------: | ---------------------------: |
-| Our prompts: items redacted                    |               **97.1%** | 66.7% (no secrets: 0 of 117) |
-| Our prompts: F1 (precision)                    |       **96.2%** (95.6%) |                62.8% (51.9%) |
+| Our prompts: items redacted                    |               **97.9%** | 66.7% (no secrets: 0 of 117) |
+| Our prompts: F1 (precision)                    |       **96.6%** (95.7%) |                62.8% (51.9%) |
 | Decoys wrongly hidden (of 502)                 |                  **19** |                          110 |
-| Secrets and API keys found (of 117)            |                 **115** |                not supported |
+| Secrets and API keys found (of 117)            |                 **117** |                not supported |
 | Documents: values found / precision            |           **90% / 98%** |              reads text only |
-| Documents: redacted values really gone         |          **659 of 659** |                            – |
+| Documents: redacted values really gone         |          **662 of 662** |                            – |
 | Files that cannot be checked, reported as such |            **23 of 23** |                            – |
-| Nemotron-PII sample: recall / F1               |       **81.9% / 89.7%** |                79.2% / 86.6% |
-| Gretel finance (EN+FR): recall / F1            |       48.5% / **52.0%** |            **61.8%** / 32.7% |
+| Nemotron-PII sample: recall / F1               |       **82.7% / 90.2%** |                79.2% / 86.6% |
+| User-like prompts: items redacted / F1         |       **75.4% / 86.0%** |   35.4% / 71.4% (no secrets) |
+| Gretel finance (EN+FR): recall / F1            |       49.3% / **52.6%** |            **61.8%** / 32.7% |
 
 > [!NOTE]
-> Measured on 2026-11-02 on the extension's `main` branch at
-> [`b12b381`](https://github.com/mmarsot/InsustyPromptCoach/commit/b12b38170e4991a4573cf34bdb04361370e70735)
-> (version 0.1.0 plus the detection coverage update of
-> [PR #183](https://github.com/mmarsot/InsustyPromptCoach/pull/183): labelled
-> account, routing, PIN, customer, member, medical record, health plan and tax
-> numbers, phone numbers after a phone word, US street lines), on an
-> 8-thread, 7 GB laptop. Insusty runs with every built-in label on (IP
+> Measured on 2026-12-14 on the extension's `main` branch at
+> [`b117460`](https://github.com/mmarsot/InsustyPromptCoach/commit/b117460f70efb2e105e7c30aab5d9649be053fcd)
+> (version 0.1.0 plus the detection updates since the 2026-11-02 run at
+> `b12b381`, among them phone, password and secret rules and US and UK
+> addresses read after an address word), on the same 8-thread, 7 GB bench
+> machine. Insusty runs with every built-in label on (IP
 > addresses, company IDs and the US, Canadian and Australian address formats
 > are opt-in in the extension), and with Private AI for custom labels.
 > Presidio 2.2.364 runs with its default recognizers, every text analysed as
@@ -106,17 +106,17 @@ for its 288 runs.
 What these numbers say, and what they do not:
 
 - On realistic prompts the extension finds and hides almost everything
-  (97%), with few false alarms, and it is the only one of the two that
-  catches secrets: 115 of 117 API keys, tokens and passwords. Presidio has
+  (98%), with few false alarms, and it is the only one of the two that
+  catches secrets: 117 of 117 API keys, tokens and passwords. Presidio has
   no secret detector and flags 110 of the 502 decoys.
 - In files, every value the extension decides to redact is gone from the
   copy it sends, and no file it cannot read is passed off as checked.
 - On Nemotron-PII, mostly US-style data, the extension now finds more than
-  Presidio (81.9% against 79.2%; 83.6% on the labels both can produce) with
+  Presidio (82.7% against 79.2%; 83.8% on the labels both can produce) with
   higher precision (99.2% against 95.6%). On Gretel, Presidio still finds
-  more (61.8% against 48.5%), mainly street addresses, national IDs and
+  more (61.8% against 49.3%), mainly street addresses, national IDs and
   dates of birth, but three in four of its findings there count as wrong
-  (precision 22.2%, against 56.0%; Gretel leaves many real-looking values
+  (precision 22.2%, against 56.4%; Gretel leaves many real-looking values
   unlabelled, so precision is understated for both). Card numbers that fail the checksum the
   extension requires, and many routing numbers, are still missed.
 - TAB (court judgements) is outside the extension's scope: its identifiers
@@ -201,7 +201,7 @@ widely used open-source PII detector, runs on the same data as a baseline.
 
 ## What each tool supports
 
-The extension at `b12b381` against Presidio's analyzer as installed (2.2.364,
+The extension at `b117460` against Presidio's analyzer as installed (2.2.364,
 default recognizers, English), at a glance: ✓ supported, ✗ not supported.
 
 |                                      | Insusty Privacy Coach                              | Presidio 2.2.364                         |
@@ -228,10 +228,10 @@ default recognizers, English), at a glance: ✓ supported, ✗ not supported.
 <summary><b>The full comparison, row by row, with its sources</b></summary>
 
 Sources: the extension's
-[rule-based detection](https://github.com/mmarsot/InsustyPromptCoach/blob/b12b38170e4991a4573cf34bdb04361370e70735/docs/detection-and-review/rule-based-detection.md),
-[OCR](https://github.com/mmarsot/InsustyPromptCoach/blob/b12b38170e4991a4573cf34bdb04361370e70735/docs/attachments/ocr.md)
-and [span model](https://github.com/mmarsot/InsustyPromptCoach/blob/b12b38170e4991a4573cf34bdb04361370e70735/docs/private-ai/on-device/span-models.md)
-docs at `b12b381`; for Presidio, the recognizers its 2.2.364 registry loads
+[rule-based detection](https://github.com/mmarsot/InsustyPromptCoach/blob/b117460f70efb2e105e7c30aab5d9649be053fcd/docs/detection-and-review/rule-based-detection.md),
+[OCR](https://github.com/mmarsot/InsustyPromptCoach/blob/b117460f70efb2e105e7c30aab5d9649be053fcd/docs/attachments/ocr.md)
+and [span model](https://github.com/mmarsot/InsustyPromptCoach/blob/b117460f70efb2e105e7c30aab5d9649be053fcd/docs/private-ai/on-device/span-models.md)
+docs at `b117460`; for Presidio, the recognizers its 2.2.364 registry loads
 for English (listed from the bench's own environment), its
 [supported entities](https://github.com/microsoft/presidio/blob/main/docs/supported_entities.md),
 [adding recognizers](https://github.com/microsoft/presidio/blob/main/docs/analyzer/adding_recognizers.md)
