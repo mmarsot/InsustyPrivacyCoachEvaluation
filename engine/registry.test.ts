@@ -202,6 +202,20 @@ test("bench routes a grid cell to its runner with the runner's own arguments", (
     },
   );
   assert.deepEqual(
+    routeBench(["--config", "rules", "--dataset", "insusty-user-cases"]),
+    {
+      runner: "detbench",
+      argv: [
+        "--module",
+        "insusty-privacy",
+        "--dataset",
+        "insusty-user-cases",
+        "--configs",
+        "default",
+      ],
+    },
+  );
+  assert.deepEqual(
     routeBench([
       "--module",
       "presidio",

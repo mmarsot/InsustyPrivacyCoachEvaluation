@@ -16,6 +16,8 @@ import type { DetScored } from "./score.ts";
  */
 export interface DetRunMeta {
   name: string;
+  /** The dataset scored (`insusty-builtin` when absent, runs from before `insusty-user-cases`). */
+  dataset?: string;
   ext: { ref: string; sha: string; subject: string; committedAt: string };
   /** npm packages bundled with the detector, at the ref's locked versions. */
   packages: Record<string, string>;

@@ -130,6 +130,7 @@ export function routeBench(
     case "detbench":
       take("tier");
       rest.push("--module", moduleId);
+      if (datasetId !== "insusty-builtin") rest.push("--dataset", datasetId);
       if (configuration) rest.push("--configs", configuration.builtins);
       break;
     case "docbench":
