@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="496" viewBox="0 0 860 496" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
 <title id="t">Insusty Privacy Coach against Presidio, rule-based detection</title>
-<desc id="d">Our prompts: items redacted: Insusty 97.9%, Presidio 66.7%; Our prompts: F1: Insusty 96.6%, Presidio 62.8%; Our prompts: precision: Insusty 95.7%, Presidio 51.9%; Secrets and API keys found: Insusty 117 of 117, Presidio not supported; Nemotron-PII sample: recall: Insusty 82.7%, Presidio 79.2%; Nemotron-PII sample: F1: Insusty 90.2%, Presidio 86.6%; Gretel finance (EN+FR): recall: Insusty 49.3%, Presidio 61.8%; Gretel finance (EN+FR): F1: Insusty 52.6%, Presidio 32.7%. Measured 2026-12-14 · extension main @ b117460 · Presidio 2.2.364.</desc>
+<desc id="d">Our prompts: items redacted: Insusty 97.9%, Presidio 66.7%; Our prompts: F1: Insusty 96.6%, Presidio 62.8%; Our prompts: precision: Insusty 95.7%, Presidio 51.9%; Secrets and API keys found: Insusty 117 of 117, Presidio not supported; Nemotron-PII sample: recall: Insusty 82.7%, Presidio 79.2%; Nemotron-PII sample: F1: Insusty 90.2%, Presidio 86.6%; Gretel finance (EN+FR): recall: Insusty 49.3%, Presidio 61.8%; Gretel finance (EN+FR): F1: Insusty 52.6%, Presidio 32.7%. Measured 2026-12-22 · extension main @ 7170212 · Presidio 2.2.364.</desc>
 <rect x="1" y="1" width="858" height="494" rx="18" fill="#FFF3EA" stroke="#F0DDD0" stroke-width="2"/>
 <text x="28" y="42" font-size="20" font-weight="700" fill="#4A1F42">Rule-based detection: Insusty vs Presidio</text>
-<text x="28" y="66" font-size="13" fill="#7A5A50">Higher is better · Measured 2026-12-14 · extension main @ b117460 · Presidio 2.2.364</text>
+<text x="28" y="66" font-size="13" fill="#7A5A50">Higher is better · Measured 2026-12-22 · extension main @ 7170212 · Presidio 2.2.364</text>
 <rect x="272" y="80" width="12" height="12" rx="3" fill="#FF6B4A"/>
 <text x="290" y="90.5" font-size="13" fill="#3D2420">Insusty, every label on</text>
 <rect x="482.20000000000005" y="80" width="12" height="12" rx="3" fill="#C9B3A8"/>

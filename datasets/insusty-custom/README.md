@@ -265,14 +265,24 @@ Useful flags:
 
 ## Results so far
 
-The bench keeps three models: GLiNER2-PII on the device (the extension's
-default since PR #170), SmolLM2-360M on the device (the default before) and
+The bench keeps four models: GLiNER2-PII low memory on the device (the
+extension's default since PR #249), the original GLiNER2-PII export (the
+default from PR #170), SmolLM2-360M on the device (the default before) and
 GLM-4.7 Flash connected. Older models and their runs were deleted on
 2026-10-17 to start fresh. Runs kept locally (passage-level overlap F1 /
 precision / recall, share of negatives with a false finding):
 
 | Run                          | Ref                     | Cases              | F1    | P     | R     | FP rate |
 | ---------------------------- | ----------------------- | ------------------ | ----- | ----- | ----- | ------- |
+| `7170212-test`               | `7170212` (0.2.0), GLiNER2-PII low memory | held-out test, 242 | 46.6% | 52.7% | 41.9% | 44.6%   |
+| `7170212-test`               | `7170212` (0.2.0), GLiNER2-PII original | held-out test, 242 | 47.2% | 53.1% | 42.6% | 44.6%   |
+| `7170212-test`               | `7170212` (0.2.0), SmolLM2-360M | held-out test, 242 | 30.3% | 46.3% | 22.5% | 35.6%   |
+| `7170212-tune96-x3`          | `7170212` (0.2.0), GLiNER2-PII low memory | tune96 | 49.2% | 56.3% | 43.7% | 35.7%   |
+| `7170212-tune96-x3`          | `7170212` (0.2.0), GLiNER2-PII original | tune96 | 48.1% | 55.0% | 42.7% | 33.3%   |
+| `7170212-tune96-x3`          | `7170212` (0.2.0), SmolLM2-360M | tune96 | 36.2% | 58.7% | 26.2% | 21.4%   |
+| `7170212-tune96-x3`          | `7170212` (0.2.0), GLM-4.7 Flash connected | tune96 | 64.0% | 63.6% | 64.4% | 34.9%   |
+| `7170212-full`               | `7170212` (0.2.0), GLiNER2-PII low memory | all 809 | 52.8% | 59.1% | 47.7% | 42.0%   |
+| `7170212-full`               | `7170212` (0.2.0), GLiNER2-PII original | all 809 | 52.6% | 58.6% | 47.7% | 41.7%   |
 | `b12b381-test-gliner2`       | `b12b381` (PR #183), GLiNER2-PII | held-out test, 242 | 47.2% | 53.1% | 42.6% | 44.6%   |
 | `b12b381-tune96-gliner2`     | `b12b381` (PR #183), GLiNER2-PII | tune96          | 48.1% | 55.0% | 42.7% | 33.3%   |
 | `release-0.1.0-test-gliner2` | `7adec9b` (0.1.0), GLiNER2-PII | held-out test, 242 | 47.2% | 53.1% | 42.6% | 44.6%   |
@@ -283,6 +293,15 @@ precision / recall, share of negatives with a false finding):
 | `test-d42c466-smol360`       | `d42c466` (PR #26)      | held-out test, 242 | 27.4% | 32.2% | 23.9% | 44.6%   |
 | `test-dc91f36-smol360`       | `dc91f36` (chat design) | held-out test, 242 | 12.0% | 44.2% | 6.9%  | 10.9%   |
 
+The `7170212` runs (2026-12-22 and 23, onnxruntime-web 1.31.1, a 32-thread
+desktop, 4 WASM threads) compare the two GLiNER2-PII exports on the same
+machine. On the held-out test the low-memory one takes 0.42 s per prompt at
+the median (p95 1.0 s; peak RSS 1.5 GB) and the original 0.29 s (p95 0.8 s;
+2.8 GB); exact-span F1 is 38.8% and 39.5%. English F1 is 44.7% and 44.8%,
+French 48.7% and 49.7%. SmolLM2-360M takes 1.3 s (p95 4.6 s; 2.1 GB). The
+original's scores are the same on 1.31.1 as on the older runtime. `all 809`
+includes the held-out prompts.
+
 At `b12b381` (version 0.1.0 plus PR #183, rule changes only) GLiNER2-PII
 returns the same findings on every held-out and tune96 prompt as at 0.1.0;
 only its speed moved (0.76 s per prompt at the median, p95 2.1 s; peak RSS
@@ -292,7 +311,7 @@ GLiNER2-PII on 2026-11-02 (Insusty Privacy Coach 0.1.0): English F1 44.8%
 (FP rate 53.8%), French F1 49.7% (FP rate 34.7%) on the held-out test;
 exact-span F1 39.5%; 1.1 s per prompt at the median (p95 2.6 s); peak RSS
 2.9 GB. Smoke (16 prompts): F1 52.2% (P 46.2%, R 60.0%). The
-other rows of the table are SmolLM2-360M, all on 2026-09-27.
+`ext-` and `test-` rows of the table are SmolLM2-360M, all on 2026-09-27.
 
 The smoke tier on `main` and the connected model are in
 [insusty-privacy's README](../../modules/insusty-privacy/README.md#the-connected-configuration)

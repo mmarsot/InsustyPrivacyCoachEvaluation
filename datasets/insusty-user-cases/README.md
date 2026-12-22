@@ -66,7 +66,23 @@ the table above and to `LICENSES/THIRD-PARTY.md`); a case written here says
 so. Keep the label maps as they are: a new label is a contract change, not a
 case.
 
-## First numbers
+## Results
+
+Extension `main` at
+[`7170212`](https://github.com/mmarsot/InsustyPromptCoach/commit/7170212a78ba7b06dbdfbf6ddb12b1cfa9015b2a)
+(2026-12-22, version 0.2.0, with the password-in-prose fix of PR 195) and
+Presidio 2.2.364, on the same 88 base prompts and with the same measures as
+the first numbers below:
+
+| | Insusty `default` | Insusty `all` | Presidio |
+| --- | ---: | ---: | ---: |
+| Items redacted, all 65 | 48 (74%) | 49 (75%) | SECRET not supported |
+| Passwords and secrets (45) | 31 (69%) | 31 (69%) | not supported |
+| Phone numbers (20) | 17 (85%) | 18 (90%) | 20 (100%) |
+| Precision / F1 | 100% / 85% | 100% / 86% | 56% / 71% |
+| Hard negatives with a false alarm (of 25) | 0 | 0 | 4 |
+
+### First numbers
 
 Extension `main` at
 [`90470a3`](https://github.com/mmarsot/InsustyPromptCoach/commit/90470a311ad9b0687e5ed27a4481be8dd158fe58)
@@ -85,6 +101,6 @@ overlap numbers.
 | Hard negatives with a false alarm (of 25) | 0 | 0 | 4 |
 
 Most passwords in prose (`Your password, X, ...`, `the password for the
-shared drive is X`, `set the admin password to X`) are missed on `main`,
-which the open fix for them is measured against. Phone numbers that are
-missed on `main`: after `dialing`, `ping me on`, `txt me`.
+shared drive is X`, `set the admin password to X`) were missed on `main`
+at `90470a3`, which the fix for them was measured against. Phone numbers that
+were missed then: after `dialing`, `ping me on`, `txt me`.

@@ -82,7 +82,7 @@ export const HEADLINE: readonly Row[] = [
 
 /** The run the numbers come from, as the README's Results section says. */
 const SOURCE =
-  "Measured 2026-12-14 · extension main @ b117460 · Presidio 2.2.364";
+  "Measured 2026-12-22 · extension main @ 7170212 · Presidio 2.2.364";
 
 export type Theme = "light" | "dark";
 

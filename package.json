@@ -38,7 +38,7 @@
     "@huggingface/transformers": "3.8.1",
     "ajv": "^8.20.0",
     "hyparquet": "^1.31.4",
-    "onnxruntime-node": "npm:onnxruntime-web@1.22.0-dev.20250409-89f8206ba4",
+    "onnxruntime-node": "npm:onnxruntime-web@1.31.1",
     "tsx": "^4.19.0"
   },
   "devDependencies": {
@@ -49,13 +49,14 @@
     "@typescript-eslint/parser": "^8.71.2",
     "eslint": "^10.13.0",
     "globals": "^15.15.0",
-    "insusty-prompt-coach": "github:mmarsot/InsustyPromptCoach#9fdfe569933413f52a390975031d9dcac202ad7b",
+    "insusty-prompt-coach": "github:mmarsot/InsustyPromptCoach#7170212a78ba7b06dbdfbf6ddb12b1cfa9015b2a",
     "knip": "^5.88.1",
     "pdf-lib": "1.17.1",
     "prettier": "^3.9.10",
     "typescript": "^5.7.2"
   },
   "overrides": {
-    "onnxruntime-node": "npm:onnxruntime-web@1.22.0-dev.20250409-89f8206ba4"
+    "onnxruntime-node": "npm:onnxruntime-web@1.31.1",
+    "onnxruntime-web": "1.31.1"
   }
 }

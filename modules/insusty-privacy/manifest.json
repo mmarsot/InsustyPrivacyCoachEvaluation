@@ -38,8 +38,16 @@
       "privateAi": "off"
     },
     {
+      "id": "gliner2-pii-q8",
+      "title": "Rules + Private AI on the device (GLiNER2-PII low memory, the default model)",
+      "builtins": "default",
+      "privateAi": "device",
+      "model": "gliner2-pii-multi-v1-q8",
+      "peakRssMb": 1700
+    },
+    {
       "id": "gliner2-pii",
-      "title": "Rules + Private AI on the device (GLiNER2-PII, the default model)",
+      "title": "Rules + Private AI on the device (GLiNER2-PII, the original export)",
       "builtins": "default",
       "privateAi": "device",
       "model": "gliner2-pii-multi-v1",

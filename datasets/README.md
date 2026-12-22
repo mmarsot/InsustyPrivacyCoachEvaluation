@@ -102,29 +102,28 @@ Nemotron headlines included the secrets it has no recognizer for. They are
 re-quoted below on its own labels; the extension's are unchanged (its
 adapters are the label maps it was scored with).
 
-Scores, extension `main` @ `b12b381` (2026-11-02; version 0.1.0 plus the
-detection coverage update of PR #183: labelled identifiers, phone numbers
-after a phone word, US street lines), `default` and `all` configurations
-(`rules`, `rules-all`), and Presidio 2.2.364 (its cached outputs of
-2026-11-02, not re-run: its version, recognizers and adapters did not
-change), machine profile `adhoc` (the 8-thread, 7 GB bench laptop), headline
-recall / precision / F1. Runs `b12b381-literature-<dataset>`,
-`presidio-2.2.364-literature-<dataset>` and detbench `main-b12b381`, kept
-locally:
+Scores, extension `main` @ `7170212` (2026-12-22; version 0.2.0), `default`
+and `all` configurations (`rules`, `rules-all`), and Presidio 2.2.364 (its
+cached outputs on the published datasets, not re-run: its version,
+recognizers and adapters did not change), machine profile `adhoc` (a
+32-thread, 46 GB desktop), headline recall / precision / F1. Runs
+`7170212-literature-both` and detbench `main-7170212`, kept locally:
 
 | Dataset | Extension `default` | Extension `all` | Presidio |
 | --- | --- | --- | --- |
 | TAB test (1,612 `CODE` mentions) | 0.0% / – / 0.0% (nothing redacted in 648k chars) | 2.5% / 100% / 4.8% | 3.3% / 74.7% / 6.4% |
-| Gretel EN+FR test (4,670 spans; Presidio 4,557: no `api_key`, `password`) | 30.3% / 53.1% / 38.6% | 48.5% / 56.0% / 52.0% | 61.8% / 22.2% / 32.7% |
-| Nemotron-PII sample (6,063 spans; Presidio 5,561: no `api_key`, `password`, `http_cookie`) | 67.0% / 99.5% / 80.1% | 81.9% / 99.2% / 89.7% | 79.2% / 95.6% / 86.6% |
-| Our insusty-builtin prompts (share of items redacted) | 79.5% (F1 87.6%) | 97.1% (F1 96.2%) | 66.7% (F1 62.8%; SECRET not scored, 0/117) |
+| Gretel EN+FR test (4,670 spans; Presidio 4,557: no `api_key`, `password`) | 38.9% / 58.2% / 46.6% | 49.3% / 56.4% / 52.6% | 61.8% / 22.2% / 32.7% |
+| Nemotron-PII sample (6,063 spans; Presidio 5,561: no `api_key`, `password`, `http_cookie`) | 73.2% / 99.5% / 84.4% | 82.7% / 99.2% / 90.2% | 79.2% / 95.6% / 86.6% |
+| Our insusty-builtin prompts (share of items redacted) | 82.0% (F1 89.1%) | 97.9% (F1 96.6%) | 66.7% (F1 62.8%; SECRET not scored, 0/117) |
 
 On the labels both modules map (secrets left out), the extension's `all`
-recall is 83.6% on Nemotron (Presidio 79.2%) and 47.9% on Gretel (Presidio
+recall is 83.8% on Nemotron (Presidio 79.2%) and 48.8% on Gretel (Presidio
 61.8%).
 
-Against 0.1.0 (`main` @ `7adec9b`, the table below), TAB is unchanged and
-the moves come from the new rules:
+The first step from 0.1.0 (`main` @ `7adec9b`, the table below) was the
+detection coverage update of PR #183 (labelled identifiers, phone numbers
+after a phone word, US street lines), measured at `b12b381` on 2026-11-02.
+TAB was unchanged and the moves came from the new rules:
 
 - **Nemotron**, `default` F1 65.5% → 80.1%, `all` 78.6% → 89.7%. Recall per
   gold label (`all`): `account_number` 9.1% → 86.7%, `national_id` 26.3% →
@@ -151,16 +150,16 @@ the moves come from the new rules:
   direct identifiers are mostly person names (custom-label territory). ER_di
   is 0.0% for both modules.
 - **Where Presidio leads**: Gretel's street addresses (its LOCATION finds
-  50.5%, the extension's ADDRESS 28.5% in `all`; on Nemotron it is the
+  50.5%, the extension's ADDRESS 28.8% in `all`; on Nemotron it is the
   other way round, 8.3% against 66.4%), national ids and dates of birth on
   Gretel (86.9% and 92.0%, against 66.9% and 78.7%), and card and account
   numbers on Nemotron (FINANCIAL 65.7% against 54.5%: its synthetic card
   numbers often fail the checksum the extension requires, and routing
-  numbers stay at 47%). Phones are close (Nemotron 94.4% against 92.4% in
+  numbers stay at 47%). Phones are close (Nemotron 94.4% against 93.5% in
   `all`).
-- **Where the extension leads**: secrets (Nemotron 62%, Gretel 72%;
+- **Where the extension leads**: secrets (Nemotron 71%, Gretel 72%;
   Presidio has no secret recognizer, so they are outside its headline),
-  precision (Gretel 56.0% against 22.2%; over-redaction 8.7 against 31.2
+  precision (Gretel 56.4% against 22.2%; over-redaction 8.7 against 31.2
   characters per 1,000), its own prompts and hard negatives
   (insusty-builtin: 8 of 502 decoys flagged in `default`, 19 in `all`,
   against 110 for Presidio), and speed: the Nemotron sample's 2.87 M

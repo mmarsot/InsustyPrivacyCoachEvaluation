@@ -15,7 +15,7 @@
   <a href="LICENSES/CC-BY-NC-4.0.txt"><img alt="Data and docs licence: CC BY-NC 4.0" src="https://img.shields.io/badge/data%20%26%20docs-CC%20BY--NC%204.0-4A1F42"></a>
   <a href="datasets/README.md"><img alt="7 datasets" src="https://img.shields.io/badge/datasets-7-C23F26"></a>
   <a href="modules/README.md"><img alt="2 modules: Insusty Privacy Coach and Presidio" src="https://img.shields.io/badge/modules-Insusty%20%C2%B7%20Presidio-C23F26"></a>
-  <a href="#results"><img alt="Latest results: 2026-12-14" src="https://img.shields.io/badge/latest%20results-2026--12--14-B8720E"></a>
+  <a href="#results"><img alt="Latest results: 2026-12-22" src="https://img.shields.io/badge/latest%20results-2026--12--22-B8720E"></a>
 </p>
 
 <p align="center">
@@ -62,12 +62,10 @@ Recall, precision and F1 are explained under
 | Gretel finance (EN+FR): recall / F1            |       49.3% / **52.6%** |            **61.8%** / 32.7% |
 
 > [!NOTE]
-> Measured on 2026-12-14 on the extension's `main` branch at
-> [`b117460`](https://github.com/mmarsot/InsustyPromptCoach/commit/b117460f70efb2e105e7c30aab5d9649be053fcd)
-> (version 0.1.0 plus the detection updates since the 2026-11-02 run at
-> `b12b381`, among them phone, password and secret rules and US and UK
-> addresses read after an address word), on the same 8-thread, 7 GB bench
-> machine. Insusty runs with every built-in label on (IP
+> Measured on 2026-12-22 and 23 on the extension's `main` branch at
+> [`7170212`](https://github.com/mmarsot/InsustyPromptCoach/commit/7170212a78ba7b06dbdfbf6ddb12b1cfa9015b2a)
+> (version 0.2.0, whose default Private AI model is the low-memory
+> GLiNER2-PII), on a 32-thread, 46 GB desktop (i9-14900K). Insusty runs with every built-in label on (IP
 > addresses, company IDs and the US, Canadian and Australian address formats
 > are opt-in in the extension), and with Private AI for custom labels.
 > Presidio 2.2.364 runs with its default recognizers, every text analysed as
@@ -76,32 +74,41 @@ Recall, precision and F1 are explained under
 **Private AI on custom labels** (on-device model; held-out test prompts the
 model's settings were never tuned on)
 
-| Held-out test, 242 prompts (141 with something to hide)        | Insusty, GLiNER2-PII |      Presidio |
-| -------------------------------------------------------------- | -------------------: | ------------: |
-| Items found (recall)                                           |            **42.6%** | not supported |
-| Findings that were right (precision)                           |            **53.1%** |             – |
-| F1                                                             |            **47.2%** |             – |
-| Prompts with nothing to hide that got a false finding (of 101) |                44.6% |             – |
-| Median time per prompt                                         |                0.8 s |             – |
+| Held-out test, 242 prompts (141 with something to hide)        | GLiNER2-PII low memory (default) | GLiNER2-PII, original |      Presidio |
+| -------------------------------------------------------------- | -------------------------------: | --------------------: | ------------: |
+| Items found (recall)                                           |                            41.9% |             **42.6%** | not supported |
+| Findings that were right (precision)                           |                            52.7% |             **53.1%** |             – |
+| F1                                                             |                            46.6% |             **47.2%** |             – |
+| Prompts with nothing to hide that got a false finding (of 101) |                            44.6% |                 44.6% |             – |
+| Median time per prompt                                         |                           0.42 s |            **0.29 s** |             – |
+| Peak memory of the bench process                               |                       **1.5 GB** |                2.8 GB |             – |
 
-GLiNER2-PII reads English and French alike (F1 44.8% in English, 49.7% in
-French). On the development prompts (96 cases) it scores recall 42.7%,
-precision 55.0%, F1 48.1%.
+The low-memory model is the same checkpoint with its weights kept in 8-bit
+blocks. It became the extension's default at `7170212`; the original stays
+available. The two find almost the same things: over all 809 prompts, held-out
+ones included, both have a recall of 47.7%, with a precision of 59.1% (low
+memory) against 58.6%. The low-memory one takes about half the memory and is
+about 1.5 times slower.
+
+The default reads English and French alike (F1 44.7% in English, 48.7% in
+French). On the development prompts (96 cases) it scores recall 43.7%,
+precision 56.3%, F1 49.2%.
 
 **Private AI models side by side** (development prompts: 96 cases, 54 with
-something to hide and 42 without; extension `main` @ `de136a0`, 2026-12-11)
+something to hide and 42 without; extension `main` @ `7170212`, 2026-12-22 and 23)
 
-| Private AI model                   |    Recall |        F1 |   Leakage | pass@1 / pass@3 / pass^3 | Latency p50 / p95 |
-| ---------------------------------- | --------: | --------: | --------: | -----------------------: | ----------------: |
-| GLiNER2-PII, on device (default)   |     42.7% |     48.1% |     57.4% |       n/a, deterministic |     0.25 / 0.38 s |
-| GLM-4.7 Flash, connected (Bedrock) | **64.7%** | **65.6%** | **32.7%** |    67.0% / 67.7% / 65.6% |     1.68 / 2.12 s |
+| Private AI model                            |    Recall |        F1 |   Leakage | pass@1 / pass@3 / pass^3 | Latency p50 / p95 |
+| ------------------------------------------- | --------: | --------: | --------: | -----------------------: | ----------------: |
+| GLiNER2-PII low memory, on device (default) |     43.7% |     49.2% |     57.4% |       n/a, deterministic |     0.55 / 0.89 s |
+| GLiNER2-PII original, on device             |     42.7% |     48.1% |     57.4% |       n/a, deterministic |     0.36 / 0.63 s |
+| GLM-4.7 Flash, connected (Bedrock)          | **64.4%** | **64.0%** | **32.7%** |    66.3% / 68.8% / 62.5% |     1.56 / 2.18 s |
 
 Recall and F1 count a finding that overlaps the passage. Lower leakage is
-better. GLiNER2 runs on the bench's desktop CPU (i9-14900K, onnxruntime WASM,
-no GPU); GLM's time is the Bedrock eu-north-1 round trip. Each model ran every
-prompt 3 times; latency counts fresh calls only. GLiNER2 gave identical
-findings on every repeat; GLM varied on 2 of the 96 prompts and cost 0.021 USD
-for its 288 runs.
+better. GLiNER2 runs on the bench's desktop CPU (i9-14900K, onnxruntime WASM
+1.31.1, 4 threads, no GPU); GLM's time is the Bedrock eu-north-1 round trip.
+Each model ran every prompt 3 times; latency counts fresh calls only. Both
+GLiNER2 exports gave identical findings on every repeat; GLM varied on 6 of
+the 96 prompts and cost 0.021 USD for its 288 runs.
 
 What these numbers say, and what they do not:
 
@@ -138,8 +145,8 @@ What these numbers say, and what they do not:
 > Private AI results come from one machine and one run of each test set.
 > The connected-model option was measured on the development prompts only (see
 > the table above). On documents the bench
-> measured speed only (about 2 s per 1,000 characters, so a
-> 20,000-character file takes about 40 s); its document sample (2 files)
+> measured speed only (about 1.1 s per 1,000 characters with the default
+> model, so a 20,000-character file takes about 21 s); its document sample (2 files)
 > is too small to quote a recall.
 
 Every number above comes from a run you can reproduce with the commands
@@ -173,8 +180,8 @@ It tests the extension's three layers of protection:
    notes and metadata. Does the extension read every value, find it, and
    really remove it from the copy it sends? Does it warn about files it
    cannot check instead of passing them as clean?
-3. **Private AI**: an AI model that runs on your device (GLiNER2-PII by
-   default) and finds what no rule can: your own **custom labels**, such as
+3. **Private AI**: an AI model that runs on your device (GLiNER2-PII low
+   memory by default) and finds what no rule can: your own **custom labels**, such as
    client names, project codenames or unreleased products, described in a
    sentence and a few examples. It is scored on 809 prompts from eight kinds
    of jobs (sales, legal, HR, finance, research...), including prompts that
@@ -201,7 +208,7 @@ widely used open-source PII detector, runs on the same data as a baseline.
 
 ## What each tool supports
 
-The extension at `b117460` against Presidio's analyzer as installed (2.2.364,
+The extension at `7170212` against Presidio's analyzer as installed (2.2.364,
 default recognizers, English), at a glance: ✓ supported, ✗ not supported.
 
 |                                      | Insusty Privacy Coach                              | Presidio 2.2.364                         |
@@ -228,10 +235,10 @@ default recognizers, English), at a glance: ✓ supported, ✗ not supported.
 <summary><b>The full comparison, row by row, with its sources</b></summary>
 
 Sources: the extension's
-[rule-based detection](https://github.com/mmarsot/InsustyPromptCoach/blob/b117460f70efb2e105e7c30aab5d9649be053fcd/docs/detection-and-review/rule-based-detection.md),
-[OCR](https://github.com/mmarsot/InsustyPromptCoach/blob/b117460f70efb2e105e7c30aab5d9649be053fcd/docs/attachments/ocr.md)
-and [span model](https://github.com/mmarsot/InsustyPromptCoach/blob/b117460f70efb2e105e7c30aab5d9649be053fcd/docs/private-ai/on-device/span-models.md)
-docs at `b117460`; for Presidio, the recognizers its 2.2.364 registry loads
+[rule-based detection](https://github.com/mmarsot/InsustyPromptCoach/blob/7170212a78ba7b06dbdfbf6ddb12b1cfa9015b2a/docs/detection-and-review/rule-based-detection.md),
+[OCR](https://github.com/mmarsot/InsustyPromptCoach/blob/7170212a78ba7b06dbdfbf6ddb12b1cfa9015b2a/docs/attachments/ocr.md)
+and [span model](https://github.com/mmarsot/InsustyPromptCoach/blob/7170212a78ba7b06dbdfbf6ddb12b1cfa9015b2a/docs/private-ai/on-device/span-models.md)
+docs at `7170212`; for Presidio, the recognizers its 2.2.364 registry loads
 for English (listed from the bench's own environment), its
 [supported entities](https://github.com/microsoft/presidio/blob/main/docs/supported_entities.md),
 [adding recognizers](https://github.com/microsoft/presidio/blob/main/docs/analyzer/adding_recognizers.md)
@@ -255,7 +262,7 @@ adapters ([`modules/`](modules/README.md)).
 | Custom labels                        | Described in plain words with a few examples (client names, project codenames...), found by the on-device model or a connected model you choose, and learned from your review choices                                                             | Written as code or configuration: patterns and word lists (Python, YAML, or per request), or an extra model (GLiNER, Hugging Face, or an LLM through LangExtract) installed separately                             |
 | Documents                            | Word, Excel, PowerPoint, OpenDocument, PDF, text and zip files, including hidden sheets, notes, comments and metadata; sends a redacted copy                                                                                                      | The analyzer reads text only; separate packages handle images (`presidio-image-redactor`) and tables or JSON (`presidio-structured`); no Office or PDF reader                                                      |
 | OCR                                  | Opt-in: images and scanned PDF pages, read on the device with Tesseract (English and French language data). Not measured here                                                                                                                     | Through `presidio-image-redactor` (Tesseract, or Azure Document Intelligence). Not measured here                                                                                                                   |
-| AI model                             | GLiNER2-PII by default (GLiNER2 Multi or SmolLM2-360M can be chosen), in the browser, or a connected model you trust                                                                                                                              | spaCy's `en_core_web_sm` here; other spaCy, Stanza or transformers models can be configured                                                                                                                        |
+| AI model                             | GLiNER2-PII low memory by default (the original GLiNER2-PII, GLiNER2 Multi or SmolLM2-360M can be chosen), in the browser, or a connected model you trust                                                                                         | spaCy's `en_core_web_sm` here; other spaCy, Stanza or transformers models can be configured                                                                                                                        |
 | Where it runs                        | In Chrome, on ChatGPT, Claude and Gemini, before the prompt is sent; nothing leaves the device unless you connect a model                                                                                                                         | A Python library or a service you host                                                                                                                                                                             |
 | Languages                            | English and French (keywords, address formats, OCR data and the default model)                                                                                                                                                                    | English by default; another language needs its own language model and recognizers                                                                                                                                  |
 
@@ -319,7 +326,7 @@ echo '{ "extRepo": "../InsustyPromptCoach" }' > bench.local.json   # untracked
 npm run dashboard                      # http://127.0.0.1:4380/: Modules, Datasets, Grid (Run), Results
 npm run validate -- --adapters         # every module's adapters against the dataset contracts (seconds)
 npm run bench -- --config rules --dataset insusty-builtin                      # one grid cell: rules on our prompts (seconds)
-npm run bench -- --config gliner2-pii --dataset insusty-custom --tier smoke    # the default on-device model on custom labels (minutes)
+npm run bench -- --config gliner2-pii-q8 --dataset insusty-custom --tier smoke    # the default on-device model on custom labels (minutes)
 npm run bench -- --module presidio --config default --dataset gretel --tier smoke --dry-run   # the plan only
 npm run conformance -- --module insusty-privacy --ref main                     # the ref against the contract and its manifest
 npm run suite -- --since <base ref> --ref main --dry-run   # which grid rows a change to the extension needs
