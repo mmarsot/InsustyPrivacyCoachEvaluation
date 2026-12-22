@@ -35,7 +35,8 @@ Local and connected models are configurations of this module, not modules:
 | --- | --- |
 | `rules` | the ref's rules with its default settings, Private AI off |
 | `rules-all` | every built-in label on (and every address country the ref declares), Private AI off |
-| `gliner2-pii` | the rules plus Private AI on the device: GLiNER2-PII (307M), the extension's default on-device model since PR #170, a span model run by the ref's own span runtime (~2.9 GB peak in Node WASM, the extension's own measurement; the memory guard waits for 4.4 GB free) |
+| `gliner2-pii-q8` | the rules plus Private AI on the device: GLiNER2-PII low memory (307M, weights kept in 8-bit blocks), the extension's default on-device model since PR #249, a span model run by the ref's own span runtime (~1.6 GB peak in Node WASM, measured in this bench) |
+| `gliner2-pii` | the same with the original GLiNER2-PII export (307M), the default from PR #170 to PR #249 and still offered (~2.9 GB peak in Node WASM, the extension's own measurement; the memory guard waits for 4.4 GB free) |
 | `smollm2-360m` | the rules plus Private AI on the device: SmolLM2-360M, a generation model the extension still offers (the default before PR #170; ~1.9 GB peak while loading) |
 | `glm47-flash-connected` | the rules plus Private AI on a connected model: GLM-4.7 Flash on Bedrock (paid; `AWS_BEARER_TOKEN_BEDROCK`; `--budget-usd`, default 5) |
 
@@ -49,7 +50,7 @@ are cached by model id.
 
 | Dataset | Adapter | Runs with |
 | --- | --- | --- |
-| insusty-custom | `labels: "per-case"`: each profile's custom labels go to Private AI; option `labelVariants` | `gliner2-pii`, `smollm2-360m`, `glm47-flash-connected` |
+| insusty-custom | `labels: "per-case"`: each profile's custom labels go to Private AI; option `labelVariants` | `gliner2-pii-q8`, `gliner2-pii`, `smollm2-360m`, `glm47-flash-connected` |
 | insusty-builtin | the 9 built-in labels, one to one | every configuration (Private AI ones repeat `rules`) |
 | insusty-documents | the 9 built-in labels, plus per-case custom labels for its Private AI suite | every configuration |
 | tab, gretel, nemotron | the label maps it was scored with before the modules/datasets layout (1 of 8, 16 of 29, 17 of 55 labels answered with built-in spans; names and organisations are custom targets, outside the headline) | `rules`, `rules-all` |
@@ -60,7 +61,7 @@ are cached by model id.
 `git diff --name-only <base>...<ref>` in the clone (read-only; the rules are
 in `changes.ts`). A track is a slice of the grid: the deterministic track is
 the `rules` and `rules-all` rows, the Private AI track the row of the ref's
-default on-device model, `gliner2-pii` (and `glm47-flash-connected` with
+default on-device model, `gliner2-pii-q8` (and `glm47-flash-connected` with
 `--connected`).
 
 | Change in the extension                                                                                                                   | Tracks             |
@@ -77,7 +78,7 @@ default on-device model, `gliner2-pii` (and `glm47-flash-connected` with
 - **Private AI track**: request parity with the lab's shipped baseline
   (`npm run parity`, no model, no network; it checks SmolLM2's prompts, the
   only generation model), the review suites on the ref's default on-device
-  model (GLiNER2-PII), and Private AI on documents. The
+  model (GLiNER2-PII low memory), and Private AI on documents. The
   connected model (GLM-4.7 Flash, paid) runs only with `--connected`.
 - **CI** (`--ci --since <base>`): the gates compare the head ref with the
   base on the same dataset and fail on a deterministic or document
@@ -225,7 +226,9 @@ from the package), update `modules/insusty-privacy/runtime/transformers-loader.t
 
 The runner warns when the `@huggingface/transformers` or `onnxruntime-web`
 version the ref's lockfile pins differs from the one installed here
-(`runtimeMismatches`; both agree today: 3.8.1 and 1.22.0-dev.20250409).
+(`runtimeMismatches`; both agree today: 3.8.1 and 1.31.1). A ref from before
+extension PR #249 pins onnxruntime-web 1.22.0-dev.20250409, so scoring one
+warns; the low-memory GLiNER2-PII needs 1.31 or later.
 
 ### Runtime: onnxruntime-web WASM in Node
 
@@ -250,7 +253,10 @@ parent kills a worker whose RSS exceeds `--max-rss-mb` (default 3800).
 
 ### Span models (GLiNER2)
 
-Since extension PR #170 the default on-device model is GLiNER2-PII, a span
+Since extension PR #170 the default on-device model is GLiNER2-PII, since PR
+#249 in its low-memory export (`gliner2-pii-q8`: the same checkpoint, its
+weights kept in 8-bit blocks, and its word table in 4-bit blocks, while it
+runs); the original export (`gliner2-pii`) is still offered. It is a span
 model: one encoder pass per window of words scores candidate spans for every
 label, so it generates no text. The ref's package runs it itself
 (`createContractModule({ spans })`): it downloads the export from the model
@@ -263,7 +269,8 @@ descriptions with examples). The bench supplies only
 `runtime/span-environment.ts`: onnxruntime-web (the same instance
 Transformers.js loads, WASM, `min(4, CPU count)` threads), Transformers.js's
 `DebertaV2Tokenizer`, Node's `fetch` and SHA-256, and a disk cache of the
-proven files (`cache/models/spans/`, about 450 MB). A span model's request
+proven files (`cache/models/spans/`, about 270 MB for the low-memory export
+and 450 MB for the original). A span model's request
 traces carry no prompt or answer text, so the scorer's format and echo
 checks do not apply to it.
 

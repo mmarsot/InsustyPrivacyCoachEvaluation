@@ -294,20 +294,19 @@ view shows a document-bench run's progress.
 
 ## Results
 
-Extension `main` @ `b12b381` (2026-11-02; version 0.1.0 plus the
-detection coverage update of PR #183; tier `full`, seed 1; run
-`main-b12b381`, kept locally):
+Extension `main` @ `7170212` (2026-12-23; version 0.2.0; tier `full`, seed
+1; run `main-7170212`, kept locally), on a 32-thread desktop (i9-14900K):
 
 |                                                  | `default`       | `all`           |
 | ------------------------------------------------ | --------------- | --------------- |
 | Values placed / extracted by the ref             | 740 / 98%       | 740 / 98%       |
-| Recall / precision / F1                          | 70% / 98% / 82% | 90% / 98% / 94% |
-| Redacted values gone from the redacted file      | 517 / 517       | 659 / 659       |
+| Recall / precision / F1                          | 72% / 98% / 83% | 90% / 98% / 94% |
+| Redacted values gone from the redacted file      | 533 / 533       | 662 / 662       |
 | Hard-negative documents with a false alarm       | 1 / 15 (3)      | 5 / 15 (7)      |
 | Failure files reported correctly / silent cleans | 23 / 23, 0      | 23 / 23, 0      |
 
-- Against 0.1.0 (below): PHONE found 41 → 53 of 73 in `default` and 56 →
-  62 in `all`, ADDRESS 54 → 60 of 64 in `all`, NATIONAL_ID 50 → 51 of 63;
+- Against 0.1.0 (below): PHONE found 41 → 60 of 73 in `default` and 56 →
+  64 in `all`, ADDRESS 54 → 60 of 64 in `all`, NATIONAL_ID 50 → 51 of 63;
   no new false alarm, extraction unchanged.
 - Every redacted value is gone from the file the extension would attach,
   and every file that cannot be checked (encrypted, scanned, too large...) is
@@ -315,26 +314,37 @@ detection coverage update of PR #183; tier `full`, seed 1; run
 - Extraction is complete (100%) in every Office, OpenDocument and zip
   family; PDFs 90%, text-like files 99%.
 - Detection (`all`, share of placed values found): EMAIL 98%, IP 98%,
-  ADDRESS 94%, SECRET 94%, FINANCIAL 89%, PHONE 85%, NATIONAL_ID 81%,
+  ADDRESS 94%, SECRET 94%, FINANCIAL 89%, PHONE 88%, NATIONAL_ID 81%,
   COMPANY_ID 77%, DATE_OF_BIRTH 67%. In `default`, `IP` and `COMPANY_ID`
   are opt-in, which explains most of the recall gap.
 - PDF redaction: 22 PDFs redacted in place, 3 through the fallback; 6 of
-  119 findings (e-mails) do not redact in place alone.
+  122 findings (e-mails) do not redact in place alone.
 - Speed: within 5 s up to at least 300,000 words (docx, txt), 20,000 rows
-  (xlsx, csv) and 500 slides (pptx); PDFs up to 49 pages. The
-  500-page PDF sweep point did not finish, as at 0.1.0: the worker made no
-  progress for 900 s and the runner stopped it (2.7 GB was free this time,
-  so memory pressure is not the whole story).
+  (xlsx, csv) and 500 slides (pptx); PDFs up to 75 pages.
+  The 500-page PDF sweep point finished here; on the 7 GB laptop, at 0.1.0
+  and `b12b381`, its worker stalled and was stopped.
 
-Private AI on documents, GLiNER2-PII (the default model; Private AI suite,
-`--ai-tier smoke`: 2 documents at 4 sizes; run
-`b12b381-docbench-ai-gliner2`): review time grows linearly with size,
-about 2 s per 1,000 characters (median 1.9 s at 1,071 characters, 8.8 s at
-4,989, 40.6 s at 19,556, 91.8 s at 49,170). The largest document reviewed
-within 30 s is about 15,800 characters, within 60 s about 31,000, so a file
-at the extension's default `localAi.fileReviewLimit` (20,000 characters)
-takes about 40 s. The sample holds 3 expected items (1 found at every size,
-as at 0.1.0): too few to quote a recall. At 0.1.0 (run
+Private AI on documents, GLiNER2-PII low memory (`gliner2-pii-q8`, the
+default model) and the original export (`gliner2-pii`), on the same desktop
+(Private AI suite, `--ai-tier smoke`: 2 documents at 4 sizes; run
+`7170212-docbench-ai`):
+
+| Median review time        | Low memory (default) | Original |
+| ------------------------- | -------------------- | -------- |
+| 1,071 characters          | 1.4 s                | 0.8 s    |
+| 4,989 characters          | 5.6 s                | 3.6 s    |
+| 19,556 characters         | 20.7 s               | 13.9 s   |
+| 49,170 characters         | 52.4 s               | 39.0 s   |
+| Largest within 30 s (fit) | ~28,300 characters   | ~39,700 characters |
+
+Review time grows about linearly with size, so a file at the extension's
+default `localAi.fileReviewLimit` (20,000 characters) takes about 21 s with
+the default model. The sample holds 3 expected items (1 found at every size
+by either export, as at 0.1.0): too few to quote a recall.
+
+Earlier runs, original export on the 8-thread, 7 GB laptop. At `b12b381`:
+1.9 s, 8.8 s, 40.6 s and 91.8 s at the same sizes; about 15,800 characters
+within 30 s, 31,000 within 60 s. At 0.1.0 (run
 `release-0.1.0-docbench-ai-gliner2`): 2.0 s, 10.2 s, 39.0 s and 101.9 s;
 14,900 characters within 30 s, 29,200 within 60 s.
 

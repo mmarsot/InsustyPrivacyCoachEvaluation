@@ -16,9 +16,11 @@ export interface LabModel {
  * Measured peaks: SmolLM2 in this repository (modules/insusty-privacy/README.md);
  * GLiNER2-PII as the extension measured it in Node on onnxruntime-web WASM
  * (2.9 GB, its `docs/private-ai/on-device/span-models.md`; the bench's first
- * runs passed 2.6 GB within seconds of loading).
+ * runs passed 2.6 GB within seconds of loading); its low-memory export
+ * (`gliner2-pii-q8`) in this bench, 1.5-1.6 GB, rounded up.
  */
 const BUNDLED_PEAK: Record<string, number> = {
+  "gliner2-pii-q8": 1700,
   "gliner2-pii": 2900,
   "smollm2-360m": 1900,
 };
